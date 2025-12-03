@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lernix | Dashboard</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #4A5CFF;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .stats-box {
+            background: #f3f3f3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn {
+            background: #4A5CFF;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            background: #3546e0;
+        }
+
+        #logoutBtn {
+            background: #ff4b4b;
+        }
+
+        #logoutBtn:hover {
+            background: #d33b3b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Welcome, <span id="username">Loading...</span></h2>
+
+        <div class="stats-box">
+            <div class="row">
+                <div>
+                    <p><strong>Level:</strong> <span id="level">0</span></p>
+                    <p><strong>XP:</strong> <span id="xp">0</span></p>
+                </div>
+                
+
+                <div>
+                    <button class="btn" onclick="goToQuiz()">Continue Latest Quiz</button><br>
+                    <button class="btn" onclick="viewAchievements()">View Achievements</button>
+                </div>
+            </div>
+        </div>
+
+        <h3>Your Latest Scores</h3>
+        <div id="scoresList">Loading...</div>
+
+        <button id="logoutBtn" class="btn" onclick="logout()">Logout</button>
+
+    </div>
+
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/app.js"></script>
+
+    <script>
+        // Fetch user progress automatically when page loads
+        fetch("api/get_progress.php")
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "not_logged_in") {
+                    window.location.href = "index.html";
+                    return;
+                }
+
+                // Fill dashboard info
+                document.getElementById("username").innerText = data.username;
+                document.getElementById("level").innerText = data.level;
+                document.getElementById("xp").innerText = data.xp;
+
+                // Example showing completed quizzes
+                if (data.completed && data.completed.length > 0) {
+                    let html = "";
+                    data.completed.forEach(q => {
+                        html += `<p>• ${q.name} — Score: ${q.score}%</p>`;
+                    });
+                    document.getElementById("scoresList").innerHTML = html;
+                } else {
+                    document.getElementById("scoresList").innerHTML = "<p>No completed quizzes yet.</p>";
+                }
+            })
+            .catch(err => {
+                console.error("Error loading progress:", err);
+            });
+
+        function logout() {
+            fetch("api/logout.php")
+                .then(() => window.location.href = "index.html");
+        }
+
+        function goToQuiz() {
+            window.location.href = "quiz.html";
+        }
+
+        function viewAchievements() {
+            alert("Achievements page is coming soon!");
+        }
+    </script>
+
+</body>
+</html>
