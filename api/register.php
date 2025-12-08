@@ -1,40 +1,62 @@
 <?php
-include "db.php";
+include 'db.php';
 
-$username = trim($_POST['username'] ?? '');
-$email = trim($_POST['email'] ?? '');
-$password = $_POST['password'] ?? '';
-$role = $_POST['role'] ?? 'student';
-$class_id = $_POST['class_id'] ?? null;
+header('Content-Type: application/json');
 
-// 1. Check required fields
-if (!$username || !$email || !$password) {
-    echo json_encode(["success" => false, "error" => "Missing fields"]);
-    exit;
-}
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $input = json_decode(file_get_contents('php://input'), true);
+    $username = $input['username'] ?? '';
+    $password = $input['password'] ?? '';
+    $class_id = $input['class_id'] ?? '';
 
-// 2. Check if email already exists
-$check = $conn->prepare("SELECT id FROM users WHERE email = ?");
-$check->bind_param("s", $email);
-$check->execute();
-$check->store_result();
+    if (empty($username) || empty($password) || empty($class_id)) {
+        echo json_encode(["error" => "Alla fält är obligatoriska."]);
+        exit;
+    }
 
-if ($check->num_rows > 0) {
-    echo json_encode(["success" => false, "error" => "Email already registered"]);
-    exit;
-}
+    // Kontrollera om användarnamn redan finns
+    $stmt = $conn->prepare("SELECT id FROM users WHERE username = ?");
+    if (!$stmt) {
+        echo json_encode(["error" => "Databasfel: " . $conn->error]);
+        exit;
+    }
+    $stmt->bind_param("s", $username);
+    $stmt->execute();
+    $result = $stmt->get_result();
 
-// 3. Hash password
-$hashed_password = password_hash($password, PASSWORD_DEFAULT);
+    if ($result->num_rows > 0) {
+        echo json_encode(["error" => "Användarnamnet är upptaget."]);
+        $stmt->close();
+        exit;
+    }
+    $stmt->close();
 
-// 4. Insert user
-$sql = "INSERT INTO users (username, email, password, role, class_id) VALUES (?, ?, ?, ?, ?)";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param("ssssi", $username, $email, $hashed_password, $role, $class_id);
+    // Hasha lösenordet
+    $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-if ($stmt->execute()) {
-    echo json_encode(["success" => true]);
+    // Sätt standardvärden för role, xp, level
+    $role = 'student';
+    $xp = 0;
+    $level = 1;
+
+    // Infoga användaren i databasen
+    $stmt = $conn->prepare("INSERT INTO users (username, password, role, class_id, xp, level) VALUES (?, ?, ?, ?, ?, ?)");
+    if (!$stmt) {
+        echo json_encode(["error" => "Databasfel: " . $conn->error]);
+        exit;
+    }
+    $stmt->bind_param("sssiii", $username, $hashedPassword, $role, $class_id, $xp, $level);
+
+    if ($stmt->execute()) {
+        echo json_encode(["message" => "Användare registrerad framgångsrikt."]);
+    } else {
+        echo json_encode(["error" => "Registrering misslyckades: " . $stmt->error]);
+    }
+
+    $stmt->close();
 } else {
-    echo json_encode(["success" => false, "error" => $stmt->error]);
+    echo json_encode(["error" => "Endast POST-förfrågor tillåtna."]);
 }
+
+$conn->close();
 ?>
