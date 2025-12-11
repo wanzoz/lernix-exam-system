@@ -3,60 +3,115 @@
 <head>
     <meta charset="UTF-8">
     <title>Lernix | Dashboard</title>
-    <link rel="stylesheet" href="assets/css/style.css">
+
+    <!-- Simple responsive design -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <script src="https://kit.fontawesome.com/a2c3b6f4d1.js" crossorigin="anonymous"></script>
 
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background: #4A5CFF;
             margin: 0;
             padding: 0;
+            font-family: "Inter", sans-serif;
+            background: #f0f2ff;
         }
 
-        .container {
-            max-width: 700px;
-            margin: 40px auto;
-            background: #fff;
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        .topbar {
+            background: #4A5CFF;
+            padding: 20px;
+            color: white;
+            text-align: center;
         }
 
-        h2 {
-            margin-bottom: 10px;
+        .topbar h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
         }
 
         .stats-box {
-            background: #f3f3f3;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+            background: white;
+            margin: 20px auto;
+            width: 90%;
+            max-width: 700px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
-        .row {
+        .stat-line {
             display: flex;
             justify-content: space-between;
+            font-size: 18px;
+            margin-bottom: 10px;
         }
 
-        .btn {
-            background: #4A5CFF;
-            color: white;
-            padding: 10px 20px;
-            border-radius: 6px;
-            border: none;
+        .button-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            width: 90%;
+            max-width: 700px;
+            margin: 25px auto;
+        }
+
+        .dash-btn {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
             cursor: pointer;
-            margin-top: 10px;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
         }
 
-        .btn:hover {
-            background: #3546e0;
+        .dash-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
         }
 
-        #logoutBtn {
+        .dash-btn i {
+            font-size: 30px;
+            color: #4A5CFF;
+            margin-bottom: 10px;
+        }
+
+        .dash-btn p {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .scores-box {
+            background: white;
+            width: 90%;
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .logout-btn {
+            display: block;
+            width: 90%;
+            max-width: 300px;
+            margin: 30px auto;
+            padding: 12px;
             background: #ff4b4b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
         }
 
-        #logoutBtn:hover {
+        .logout-btn:hover {
             background: #d33b3b;
         }
     </style>
@@ -64,76 +119,87 @@
 
 <body>
 
-    <div class="container">
+    <!-- Top bar -->
+    <div class="topbar">
+        <h2>Hello, <span id="username">Student</span></h2>
+    </div>
 
-        <h2>Welcome, <span id="username">Loading...</span></h2>
+    <!-- Stats -->
+    <div class="stats-box">
+        <div class="stat-line">
+            <span>Level:</span> <strong id="level">0</strong>
+        </div>
+        <div class="stat-line">
+            <span>XP:</span> <strong id="xp">0</strong>
+        </div>
+    </div>
 
-        <div class="stats-box">
-            <div class="row">
-                <div>
-                    <p><strong>Level:</strong> <span id="level">0</span></p>
-                    <p><strong>XP:</strong> <span id="xp">0</span></p>
-                </div>
-                
+    <!-- Navigation buttons -->
+    <div class="button-grid">
 
-                <div>
-                    <button class="btn" onclick="goToQuiz()">Continue Latest Quiz</button><br>
-                    <button class="btn" onclick="viewAchievements()">View Achievements</button>
-                </div>
-            </div>
+        <!-- MATERIALS -->
+        <div class="dash-btn" onclick="goToMaterials()">
+            <i class="fas fa-book-open"></i>
+            <p>Materials</p>
         </div>
 
-        <h3>Your Latest Scores</h3>
-        <div id="scoresList">Loading...</div>
+        <!-- QUIZZES -->
+        <div class="dash-btn" onclick="goToQuizzes()">
+            <i class="fas fa-list-check"></i>
+            <p>Quizzes</p>
+        </div>
 
-        <button id="logoutBtn" class="btn" onclick="logout()">Logout</button>
+        <!-- RESULTS -->
+        <div class="dash-btn" onclick="goToResults()">
+            <i class="fas fa-chart-line"></i>
+            <p>Results</p>
+        </div>
 
     </div>
 
-    <script src="assets/js/auth.js"></script>
-    <script src="assets/js/app.js"></script>
+    <!-- Latest Results -->
+    <div class="scores-box">
+        <h3>Your Latest Results</h3>
+        <div id="scoresList">Loading...</div>
+    </div>
+
+    <button class="logout-btn" onclick="logout()">Logout</button>
 
     <script>
-        // Fetch user progress automatically when page loads
+        // Load user progress
         fetch("api/get_progress.php")
             .then(res => res.json())
             .then(data => {
                 if (data.status === "not_logged_in") {
                     window.location.href = "index.html";
-                    return;
                 }
 
-                // Fill dashboard info
-                document.getElementById("username").innerText = data.username;
-                document.getElementById("level").innerText = data.level;
-                document.getElementById("xp").innerText = data.xp;
+                document.getElementById("username").innerText = data.user.username;
+                document.getElementById("level").innerText = data.user.level;
+                document.getElementById("xp").innerText = data.user.xp;
 
-                // Example showing completed quizzes
-                if (data.completed && data.completed.length > 0) {
+                // Scores
+                if (data.completed.length === 0) {
+                    document.getElementById("scoresList").innerHTML = "<p>No results yet.</p>";
+                } else {
                     let html = "";
                     data.completed.forEach(q => {
-                        html += `<p>• ${q.name} — Score: ${q.score}%</p>`;
+                        html += `
+                            <p>• ${q.exercise_title} — Score: ${q.score}%</p>
+                        `;
                     });
                     document.getElementById("scoresList").innerHTML = html;
-                } else {
-                    document.getElementById("scoresList").innerHTML = "<p>No completed quizzes yet.</p>";
                 }
-            })
-            .catch(err => {
-                console.error("Error loading progress:", err);
             });
 
+        function goToMaterials() { window.location.href = "materials.html"; }
+        function goToQuizzes() { window.location.href = "quizzes.html"; }
+        function goToResults() { window.location.href = "results.html"; }
+
         function logout() {
-            fetch("api/logout.php")
-                .then(() => window.location.href = "index.html");
-        }
-
-        function goToQuiz() {
-            window.location.href = "quiz.html";
-        }
-
-        function viewAchievements() {
-            alert("Achievements page is coming soon!");
+            fetch("api/logout.php").then(() => {
+                window.location.href = "index.html";
+            });
         }
     </script>
 
