@@ -1,4 +1,9 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
+header('Content-Type: text/plain'); // VISA RAW FEL istället för JSON
+
 include 'db.php';
 
 header('Content-Type: application/json');
@@ -6,20 +11,17 @@ header('Content-Type: application/json');
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $input = json_decode(file_get_contents('php://input'), true);
     $username = $input['username'] ?? '';
+    $email = $input['email'] ?? '';
     $password = $input['password'] ?? '';
-    $class_id = $input['class_id'] ?? '';
+    $class_id = isset($input['class_id']) ? intval($input['class_id']) : 0;
 
-    if (empty($username) || empty($password) || empty($class_id)) {
+    if (empty($username) || empty($password) || $class_id === 0) {
         echo json_encode(["error" => "Alla fält är obligatoriska."]);
         exit;
     }
 
     // Kontrollera om användarnamn redan finns
     $stmt = $conn->prepare("SELECT id FROM users WHERE username = ?");
-    if (!$stmt) {
-        echo json_encode(["error" => "Databasfel: " . $conn->error]);
-        exit;
-    }
     $stmt->bind_param("s", $username);
     $stmt->execute();
     $result = $stmt->get_result();
@@ -34,18 +36,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Hasha lösenordet
     $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-    // Sätt standardvärden för role, xp, level
+    // Standardvärden
     $role = 'student';
     $xp = 0;
     $level = 1;
 
     // Infoga användaren i databasen
-    $stmt = $conn->prepare("INSERT INTO users (username, password, role, class_id, xp, level) VALUES (?, ?, ?, ?, ?, ?)");
-    if (!$stmt) {
-        echo json_encode(["error" => "Databasfel: " . $conn->error]);
-        exit;
-    }
-    $stmt->bind_param("sssiii", $username, $hashedPassword, $role, $class_id, $xp, $level);
+ $stmt = $conn->prepare("INSERT INTO users (username, password, role, class_id, xp, level, email) VALUES (?, ?, ?, ?, ?, ?, ?)");
+$stmt->bind_param("sssiiis", $username, $hashedPassword, $role, $class_id, $xp, $level, $email);
+
 
     if ($stmt->execute()) {
         echo json_encode(["message" => "Användare registrerad framgångsrikt."]);
@@ -59,4 +58,3 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $conn->close();
-?>
