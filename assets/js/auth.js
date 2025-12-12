@@ -25,7 +25,7 @@ async function loginUser() {
     
     if(data.success){
         localStorage.setItem("user_id", data.user_id);
-        window.location.href = "/dashboard/dashboard.html";
+        window.location.href = "/dashboard.html";
     }
 }
 async function loadUser() {

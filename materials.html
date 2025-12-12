@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lernix | Materials</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <!-- Icons -->
+    <script src="https://kit.fontawesome.com/a2c3b6f4d1.js" crossorigin="anonymous"></script>
+
+    <style>
+        body {
+            font-family: "Inter", sans-serif;
+            margin: 0;
+            background: #f0f2ff;
+        }
+
+        .topbar {
+            background: #4A5CFF;
+            padding: 20px;
+            color: white;
+            display: flex;
+            align-items: center;
+        }
+
+        .topbar i {
+            font-size: 24px;
+            cursor: pointer;
+            margin-right: 15px;
+        }
+
+        .topbar h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .content {
+            width: 90%;
+            max-width: 900px;
+            margin: 25px auto;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .materials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+        }
+
+        .material-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .material-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+        }
+
+        .material-card i {
+            font-size: 30px;
+            color: #4A5CFF;
+        }
+
+        .material-card h4 {
+            margin: 15px 0 8px 0;
+            font-size: 18px;
+        }
+
+        .material-card p {
+            margin: 0;
+            color: #555;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+ <div id="navbar"></div>
+<script>
+fetch("components/navbar.html")
+  .then(res => res.text())
+  .then(html => document.getElementById("navbar").innerHTML = html);
+</script>
+
+
+    <div class="content">
+
+        <div class="section-title">Available Reading Materials</div>
+
+        <div id="materialsContainer" class="materials-grid">
+            <!-- Cards will be loaded dynamically -->
+        </div>
+
+    </div>
+
+    <script>
+        // Load materials from API
+        fetch("api/get_materials.php")
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "not_logged_in") {
+                    window.location.href = "index.html";
+                    return;
+                }
+
+                const container = document.getElementById("materialsContainer");
+                container.innerHTML = "";
+
+                if (data.materials.length === 0) {
+                    container.innerHTML = "<p>No materials available yet.</p>";
+                    return;
+                }
+
+                data.materials.forEach(mat => {
+                    container.innerHTML += `
+                        <div class="material-card" onclick="openMaterial(${mat.id})">
+                            <i class="fas fa-book"></i>
+                            <h4>${mat.title}</h4>
+                            <p>${mat.description}</p>
+                        </div>
+                    `;
+                });
+            });
+
+        function goBack() {
+            window.location.href = "dashboard.html";
+        }
+
+        function openMaterial(id) {
+            window.location.href = "view_material.php?id=" + id;
+        }
+    </script>
+<script src="materials.js"></script>
+
+</body>
+</html>
