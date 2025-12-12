@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Lernix | Quizzes</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        body {
+            background: #f4f5ff;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #lerenix-navbar {
+            width: 100%;
+            background: #4A5CFF;
+            padding: 14px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+            margin-bottom: 25px;
+        }
+
+        .nav-inner {
+            width: 90%;
+            max-width: 900px;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+        }
+
+        .quiz-container {
+            width: 90%;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .quiz-card {
+            background: white;
+    padding: 18px;
+    margin-bottom: 15px;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    cursor: pointer;
+    transition: 0.25s;
+        }
+
+        .quiz-type {
+    font-size: 13px;
+    color: #4A5CFF;
+    font-weight: bold;
+}
+
+        .quiz-card h3 {
+            margin: 0;
+        }
+
+        .btn-start {
+            margin-top: 12px;
+            background: #4A5CFF;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-start:hover {
+            background: #3b48d6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div id="lerenix-navbar">
+        <div class="nav-inner">
+            <i class="fas fa-home" onclick="goHome()"></i>
+            <h3>Lernix</h3>
+            <i class="fas fa-user-circle" onclick="goProfile()"></i>
+        </div>
+    </div>
+
+    <div class="quiz-container">
+        <h2>Your Quizzes</h2>
+        <p id="loading">Loading quizzes...</p>
+        <div id="quizList"></div>
+    </div>
+
+    <script>
+        function goHome() { window.location.href = "dashboard.html"; }
+        function goProfile() { window.location.href = "profile.html"; }
+
+        // Load quizzes
+        fetch("api/get_quizzes.php")
+            .then(res => res.json())
+            .then(data => {
+                if (data.status !== "success") {
+                    document.getElementById("loading").innerText = "Unable to load quizzes.";
+                    return;
+                }
+
+                document.getElementById("loading").style.display = "none";
+
+                let html = "";
+                data.quizzes.forEach(q => {
+                    html += `
+                        <div class="quiz-card">
+                            <h3>${q.title}</h3>
+                            <p>${q.description ?? ""}</p>
+                            <button class="btn-start" onclick="startQuiz(${q.id})">Start Quiz</button>
+                        </div>
+                    `;
+                });
+
+                document.getElementById("quizList").innerHTML = html;
+            });
+
+        function startQuiz(id) {
+            window.location.href = "take_quiz.html?id=" + id;
+        }
+    </script>
+
+</body>
+</html>
