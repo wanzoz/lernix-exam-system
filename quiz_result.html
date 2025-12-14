@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<title>Lernix | Resultat</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6ff;
+    margin: 0;
+    padding: 0;
+}
+
+.result-box {
+    max-width: 500px;
+    margin: 80px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+
+.success {
+    color: #28a745;
+}
+
+.fail {
+    color: #dc3545;
+}
+
+button {
+    margin-top: 25px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border: none;
+    background: #4A5CFF;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+button:hover {
+    background: #3546e0;
+}
+</style>
+</head>
+
+<body>
+
+<div class="result-box">
+    <h2 id="resultTitle">Resultat</h2>
+    <p id="resultText"></p>
+    <p id="scoreText"></p>
+
+    <button onclick="goDashboard()">Till dashboard</button>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const score = params.get("score");
+const passed = params.get("passed") === "1";
+
+const title = document.getElementById("resultTitle");
+const text = document.getElementById("resultText");
+const scoreText = document.getElementById("scoreText");
+
+if (passed) {
+    title.textContent = "Bra jobbat! 🎉";
+    title.className = "success";
+    text.textContent = "Du klarade uppgiften.";
+} else {
+    title.textContent = "Försök igen ❌";
+    title.className = "fail";
+    text.textContent = "Du behöver minst 70% rätt.";
+}
+
+scoreText.textContent = "Poäng: " + score + "%";
+
+function goDashboard() {
+    window.location.href = "dashboard.html";
+}
+</script>
+
+</body>
+</html>

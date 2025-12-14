@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<title>Skapa Quiz</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6ff;
+}
+.box {
+    max-width: 500px;
+    margin: 60px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+}
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+}
+button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px;
+    background: #4A5CFF;
+    color: white;
+    border: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Skapa nytt quiz</h2>
+
+    <input id="title" placeholder="Quiz-titel">
+    <textarea id="description" placeholder="Beskrivning"></textarea>
+
+    <select id="class_id">
+        <option value="1">Klass 9A</option>
+        <option value="2">Klass 9B</option>
+    </select>
+
+    <button onclick="createQuiz()">Skapa</button>
+</div>
+
+<script>
+function createQuiz() {
+    fetch("../api/create_quiz.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            title: title.value,
+            description: description.value,
+            class_id: class_id.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.status === "success") {
+            alert("Quiz skapat!");
+            window.location.href = "teacher_dashboard.html";
+        } else {
+            alert("Fel: " + d.message);
+        }
+    });
+}
+</script>
+
+</body>
+</html>

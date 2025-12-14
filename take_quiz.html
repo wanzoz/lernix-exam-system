@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <title>Lernix | Quiz</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
 
     <style>
         body {
@@ -19,6 +20,13 @@
 @keyframes fadeIn {
     to { opacity: 1; }
 }
+
+#lerenix-navbar {
+            width: 100%;
+            background: #4A5CFF;
+            padding: 14px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+        }
 
 .quiz-box {
     background: white;
@@ -217,6 +225,17 @@
         }
     </script>
 <script src="take_quiz.js"></script>
+
+    <!-- NAVBAR FUNCTIONS (VIKTIGT) -->
+    <script>
+        function goHome() {
+            window.location.href = "dashboard.html";
+        }
+
+        function goProfile() {
+            window.location.href = "profile.html";
+        }
+    </script>
 
 </body>
 </html>
