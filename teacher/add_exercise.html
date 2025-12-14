@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<title>Lägg till fråga</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6ff;
+}
+
+.box {
+    max-width: 600px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+}
+
+.hidden {
+    display: none;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 14px;
+    background: #4A5CFF;
+    color: white;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Lägg till fråga</h2>
+
+    <!-- QUIZ -->
+    <label>Välj quiz</label>
+    <select id="quiz_id">
+        <option value="1">Grammatik Quiz</option>
+        <option value="2">Läsförståelse Quiz</option>
+    </select>
+
+    <!-- QUESTION -->
+    <label>Fråga</label>
+    <textarea id="question" placeholder="Skriv frågan här"></textarea>
+
+    <!-- TYPE -->
+    <label>Frågetyp</label>
+    <select id="type" onchange="updateType()">
+        <option value="mcq">Flervalsfråga</option>
+        <option value="tf">Sant / Falskt</option>
+        <option value="text">Kort svar</option>
+    </select>
+
+    <!-- MCQ -->
+    <div id="mcq">
+        <input id="a" placeholder="Alternativ A">
+        <input id="b" placeholder="Alternativ B">
+        <input id="c" placeholder="Alternativ C">
+        <input id="d" placeholder="Alternativ D">
+        <input id="correct_mcq" placeholder="Rätt svar (A/B/C/D)">
+    </div>
+
+    <!-- TRUE/FALSE -->
+    <div id="tf" class="hidden">
+        <select id="correct_tf">
+            <option value="true">Sant</option>
+            <option value="false">Falskt</option>
+        </select>
+    </div>
+
+    <!-- TEXT -->
+    <div id="text" class="hidden">
+        <input id="correct_text" placeholder="Rätt svar (text)">
+    </div>
+
+    <label>XP</label>
+    <input type="number" id="xp" value="10">
+
+    <button onclick="saveExercise()">Spara fråga</button>
+</div>
+
+<script>
+function updateType() {
+    mcq.classList.add("hidden");
+    tf.classList.add("hidden");
+    text.classList.add("hidden");
+
+    document.getElementById(type.value).classList.remove("hidden");
+}
+
+function saveExercise() {
+    fetch("../api/add_exercise.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            quiz_id: quiz_id.value,
+            question: question.value,
+            type: type.value,
+            a: a.value,
+            b: b.value,
+            c: c.value,
+            d: d.value,
+            correct_mcq: correct_mcq.value,
+            correct_tf: correct_tf.value,
+            correct_text: correct_text.value,
+            xp: xp.value
+        })
+    })
+    .then(r => r.json())
+    .then(d => {
+        if (d.status === "success") {
+            alert("Fråga sparad!");
+            window.location.href = "teacher_dashboard.html";
+        } else {
+            alert(d.message);
+        }
+    });
+}
+</script>
+
+</body>
+</html>
