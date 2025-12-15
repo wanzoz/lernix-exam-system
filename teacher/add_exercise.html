@@ -95,41 +95,50 @@ button {
 
 <script>
 function updateType() {
-    mcq.classList.add("hidden");
-    tf.classList.add("hidden");
-    text.classList.add("hidden");
+    document.getElementById("mcq").classList.add("hidden");
+    document.getElementById("tf").classList.add("hidden");
+    document.getElementById("text").classList.add("hidden");
 
-    document.getElementById(type.value).classList.remove("hidden");
+    const selectedType = document.getElementById("type").value;
+    document.getElementById(selectedType).classList.remove("hidden");
 }
+
 
 function saveExercise() {
-    fetch("../api/add_exercise.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            quiz_id: quiz_id.value,
-            question: question.value,
-            type: type.value,
-            a: a.value,
-            b: b.value,
-            c: c.value,
-            d: d.value,
-            correct_mcq: correct_mcq.value,
-            correct_tf: correct_tf.value,
-            correct_text: correct_text.value,
-            xp: xp.value
-        })
-    })
-    .then(r => r.json())
-    .then(d => {
-        if (d.status === "success") {
-            alert("Fråga sparad!");
-            window.location.href = "teacher_dashboard.html";
-        } else {
-            alert(d.message);
-        }
-    });
+    const data = {
+        quiz_id: document.getElementById("quiz_id").value,
+        question: document.getElementById("question").value,
+        type: document.getElementById("type").value,
+
+        a: document.getElementById("a").value,
+        b: document.getElementById("b").value,
+        c: document.getElementById("c").value,
+        d: document.getElementById("d").value,
+
+        correct_mcq: document.getElementById("correct_mcq").value,
+        correct_tf: document.getElementById("correct_tf").value,
+        correct_text: document.getElementById("correct_text").value,
+
+        xp: document.getElementById("xp").value
+    };
+
+fetch("../api/add_exercise.php", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+})
+.then(res => res.json())
+.then(d => {
+    if (d.status === "success") {
+        alert("Fråga sparad ✅");
+        window.location.href = "teacher_dashboard.html";
+    } else {
+        alert(d.message);
+    }
+});
+
 }
+
 </script>
 
 </body>
