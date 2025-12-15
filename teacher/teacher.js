@@ -159,11 +159,12 @@ document.addEventListener('DOMContentLoaded', () => {
 // Handle Add Material Form Submission
 document.getElementById('addMaterialForm').addEventListener('submit', async function(e) {
     e.preventDefault();
+
     const formData = new FormData(this);
-    formData.append('class_id', document.getElementById('class-select').value);
+    formData.append('class_id', 1); // temporärt
 
     try {
-        const response = await fetch('api/add_materials.php', {
+        const response = await fetch('../api/add_material.php', {
             method: 'POST',
             body: formData
         });
@@ -171,14 +172,17 @@ document.getElementById('addMaterialForm').addEventListener('submit', async func
         if (response.ok) {
             alert('Material added successfully!');
             closeModal('addMaterialModal');
-            loadDashboardData(document.getElementById('class-select').value); // Reload
+            loadMaterials();
         } else {
-            alert('Failed to add material.');
+            const text = await response.text();
+            alert('Server error: ' + text);
         }
     } catch (error) {
-        console.error('Error adding material:', error);
+        console.error(error);
+        alert('Network error');
     }
 });
+
 
 // Handle Add Quiz Form Submission (Placeholder - needs advanced logic for different quiz types)
 // For now, let's ensure the quiz modal form has an ID:

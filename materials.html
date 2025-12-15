@@ -108,43 +108,44 @@ fetch("components/navbar.html")
 
     </div>
 
-    <script>
-        // Load materials from API
-        fetch("api/get_materials.php")
-            .then(res => res.json())
-            .then(data => {
-                if (data.status === "not_logged_in") {
-                    window.location.href = "index.html";
-                    return;
-                }
-
-                const container = document.getElementById("materialsContainer");
-                container.innerHTML = "";
-
-                if (data.materials.length === 0) {
-                    container.innerHTML = "<p>No materials available yet.</p>";
-                    return;
-                }
-
-                data.materials.forEach(mat => {
-                    container.innerHTML += `
-                        <div class="material-card" onclick="openMaterial(${mat.id})">
-                            <i class="fas fa-book"></i>
-                            <h4>${mat.title}</h4>
-                            <p>${mat.description}</p>
-                        </div>
-                    `;
-                });
-            });
-
-        function goBack() {
-            window.location.href = "dashboard.html";
+<script>
+fetch("api/get_materials.php")
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "not_logged_in") {
+            window.location.href = "index.html";
+            return;
         }
 
-        function openMaterial(id) {
-            window.location.href = "view_material.php?id=" + id;
+        const container = document.getElementById("materialsContainer");
+        container.innerHTML = "";
+
+        if (!data.materials || data.materials.length === 0) {
+            container.innerHTML = "<p>No materials available yet.</p>";
+            return;
         }
-    </script>
+
+        data.materials.forEach(mat => {
+            container.innerHTML += `
+                <div class="material-card" onclick="openMaterial(${mat.id})">
+                    <i class="fas fa-book"></i>
+                    <h4>${mat.title}</h4>
+                    <p>${mat.preview}</p>
+                </div>
+            `;
+        });
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("materialsContainer").innerHTML =
+            "<p>Could not load materials.</p>";
+    });
+
+function openMaterial(id) {
+    window.location.href = "api/view_material.php?id=" + id;
+}
+</script>
+
 <script src="materials.js"></script>
 
 </body>

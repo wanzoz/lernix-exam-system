@@ -1,207 +1,156 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
 <head>
     <meta charset="UTF-8">
     <title>Lernix | Dashboard</title>
-
-    <!-- Simple responsive design -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Google Font -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-
-    <!-- Icons -->
-    <script src="https://kit.fontawesome.com/a2c3b6f4d1.js" crossorigin="anonymous"></script>
-
     <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --danger: #dc3545;
+            --light: #f8f9fa;
+            --dark: #343a40;
+        }
+
         body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            min-height: 100vh;
             margin: 0;
-            padding: 0;
-            font-family: "Inter", sans-serif;
-            background: #f0f2ff;
-        }
-
-        .topbar {
-            background: #4A5CFF;
             padding: 20px;
-            color: white;
-            text-align: center;
         }
 
-        .topbar h2 {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 600;
+        .container {
+            max-width: 900px;
+            margin: auto;
         }
 
-        .stats-box {
+        .header {
             background: white;
-            margin: 20px auto;
-            width: 90%;
-            max-width: 700px;
-            padding: 20px;
+            padding: 15px 25px;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
         }
 
-        .stat-line {
+        .header h1 {
+            margin: 0;
+            color: var(--primary);
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .stats {
             display: flex;
             justify-content: space-between;
             font-size: 18px;
-            margin-bottom: 10px;
         }
 
         .button-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-            gap: 20px;
-            width: 90%;
-            max-width: 700px;
-            margin: 25px auto;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
         }
 
         .dash-btn {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: 0.2s;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-
-        .dash-btn:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
-        }
-
-        .dash-btn i {
-            font-size: 30px;
-            color: #4A5CFF;
-            margin-bottom: 10px;
-        }
-
-        .dash-btn p {
-            margin: 0;
-            font-size: 16px;
-            font-weight: 600;
-        }
-
-        .scores-box {
-            background: white;
-            width: 90%;
-            max-width: 700px;
-            margin: 20px auto;
+            background: #f8f9fa;
             padding: 20px;
             border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .logout-btn {
-            display: block;
-            width: 90%;
-            max-width: 300px;
-            margin: 30px auto;
-            padding: 12px;
-            background: #ff4b4b;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
+            text-align: center;
             cursor: pointer;
+            font-weight: bold;
         }
 
-        .logout-btn:hover {
-            background: #d33b3b;
+        .scores p {
+            margin: 6px 0;
         }
     </style>
 </head>
-
 <body>
 
-    <!-- Top bar -->
-    <div class="topbar">
-        <h2>Hello, <span id="username">Student</span></h2>
+<div class="container">
+
+    <div class="header">
+        <h1 id="welcomeText">Lernix</h1>
+        <button class="logout-btn" onclick="logout()">Logga ut</button>
     </div>
 
-    <!-- Stats -->
-    <div class="stats-box">
-        <div class="stat-line">
-            <span>Level:</span> <strong id="level">0</strong>
-        </div>
-        <div class="stat-line">
-            <span>XP:</span> <strong id="xp">0</strong>
+    <div class="card">
+        <div class="stats">
+            <div>Level: <strong id="level">0</strong></div>
+            <div>XP: <strong id="xp">0</strong></div>
+            <div>Avklarade: <strong id="completedCount">0</strong></div>
         </div>
     </div>
 
-    <!-- Navigation buttons -->
-    <div class="button-grid">
-
-        <!-- MATERIALS -->
-        <div class="dash-btn" onclick="goToMaterials()">
-            <i class="fas fa-book-open"></i>
-            <p>Materials</p>
+    <div class="card">
+        <div class="button-grid">
+            <div class="dash-btn" onclick="goToMaterials()">📘 Material</div>
+            <div class="dash-btn" onclick="goToQuizzes()">📝 Quizzes</div>
+            <div class="dash-btn" onclick="goToResults()">📊 Resultat</div>
         </div>
-
-        <!-- QUIZZES -->
-        <div class="dash-btn" onclick="goToQuizzes()">
-            <i class="fas fa-list-check"></i>
-            <p>Quizzes</p>
-        </div>
-
-        <!-- RESULTS -->
-        <div class="dash-btn" onclick="goToResults()">
-            <i class="fas fa-chart-line"></i>
-            <p>Results</p>
-        </div>
-
     </div>
 
-    <!-- Latest Results -->
-    <div class="scores-box">
-        <h3>Your Latest Results</h3>
-        <div id="scoresList">Loading...</div>
+    <div class="card scores">
+        <h3>Senaste resultat</h3>
+        <div id="scoresList">Laddar...</div>
     </div>
 
-    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
 
-    <script>
-        // Load user progress
-        fetch("api/get_progress.php")
-            .then(res => res.json())
-            .then(data => {
-                if (data.status === "not_logged_in") {
-                    window.location.href = "index.html";
-                }
-
-                document.getElementById("username").innerText = data.user.username;
-                document.getElementById("level").innerText = data.user.level;
-                document.getElementById("xp").innerText = data.user.xp;
-
-                // Scores
-                if (data.completed.length === 0) {
-                    document.getElementById("scoresList").innerHTML = "<p>No results yet.</p>";
-                } else {
-                    let html = "";
-                    data.completed.forEach(q => {
-                        html += `
-                            <p>• ${q.exercise_title} — Score: ${q.score}%</p>
-                        `;
-                    });
-                    document.getElementById("scoresList").innerHTML = html;
-                }
-            });
-
-        function goToMaterials() { window.location.href = "materials.html"; }
-        function goToQuizzes() { window.location.href = "quizzes.html"; }
-        function goToResults() { window.location.href = "results.html"; }
-
-        function logout() {
-            fetch("api/logout.php").then(() => {
-                window.location.href = "index.html";
-            });
+<script>
+fetch("api/get_progress.php")
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "not_logged_in") {
+            window.location.href = "index.html";
+            return;
         }
-    </script>
+
+        document.getElementById("welcomeText").innerText = "Välkommen, " + data.user.username;
+        document.getElementById("level").innerText = data.user.level;
+        document.getElementById("xp").innerText = data.user.xp;
+        document.getElementById("completedCount").innerText = data.completed.length;
+
+        if (data.completed.length === 0) {
+            document.getElementById("scoresList").innerHTML = "<p>Inga resultat ännu.</p>";
+        } else {
+            let html = "";
+            data.completed.forEach(c => {
+                html += `<p>• ${c.exercise_title} – ${c.score}%</p>`;
+            });
+            document.getElementById("scoresList").innerHTML = html;
+        }
+    });
+
+function goToMaterials() { window.location.href = "materials.html"; }
+function goToQuizzes() { window.location.href = "quizzes.html"; }
+function goToResults() { window.location.href = "results.html"; }
+
+function logout() {
+    fetch("api/logout.php").then(() => {
+        window.location.href = "index.html";
+    });
+}
+</script>
 
 </body>
 </html>

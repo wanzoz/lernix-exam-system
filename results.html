@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <title>Lernix | Results</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Inter, sans-serif;
+            background: #f0f2ff;
+            margin: 0;
+        }
+        .topbar {
+            background: #4A5CFF;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .content {
+            max-width: 800px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .score {
+            font-weight: bold;
+        }
+        .pass { color: green; }
+        .fail { color: red; }
+    </style>
+</head>
+<body>
+
+<div class="topbar">
+    <h2>Mina Resultat</h2>
+</div>
+
+<div class="content" id="resultsContainer">
+    Laddar resultat...
+</div>
+
+<script>
+fetch("api/get_results.php")
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "not_logged_in") {
+            window.location.href = "index.html";
+            return;
+        }
+
+        const container = document.getElementById("resultsContainer");
+        container.innerHTML = "";
+
+        if (!data.results || data.results.length === 0) {
+            container.innerHTML = "<p>Inga resultat ännu.</p>";
+            return;
+        }
+
+        data.results.forEach(r => {
+            container.innerHTML += `
+                <div class="result-card">
+                    <h4>${r.exercise_title}</h4>
+                    <p>Score: 
+                        <span class="score ${r.score >= 50 ? 'pass' : 'fail'}">
+                            ${r.score}%
+                        </span>
+                    </p>
+                </div>
+            `;
+        });
+    })
+    .catch(() => {
+        document.getElementById("resultsContainer").innerHTML =
+            "<p>Kunde inte ladda resultat.</p>";
+    });
+</script>
+
+</body>
+</html>

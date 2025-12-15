@@ -478,29 +478,10 @@
             <section class="management-panel">
                 <h3>Material & Exercise Management</h3>
                 
-                <div class="item-list">
-                    <div class="list-item">
-                        <span class="item-title">📘 Introduktion till Kemi (Material)</span>
-                        <div class="item-actions">
-                            <a href="edit_material.php?id=1" class="edit-btn">Edit</a>
-                            <button class="remove-btn">Remove</button>
-                        </div>
-                    </div>
-                     <div class="list-item">
-                        <span class="item-title">📝 Flervalsfrågor: Baskunskap (Quiz)</span>
-                        <div class="item-actions">
-                            <a href="edit_quiz.php?id=5" class="edit-btn">Edit</a>
-                            <button class="remove-btn">Remove</button>
-                        </div>
-                    </div>
-                     <div class="list-item">
-                        <span class="item-title">📝 Sorteringsövning: Hjärnans delar (Quiz)</span>
-                        <div class="item-actions">
-                            <a href="edit_quiz.php?id=6" class="edit-btn">Edit</a>
-                            <button class="remove-btn">Remove</button>
-                        </div>
-                    </div>
-                    </div>
+                <div class="item-list" id="materialList">
+    <p>Loading materials...</p>
+</div>
+
                 
                 <div class="admin-buttons">
                     <button class="add-material-btn" onclick="openModal('addMaterialModal')">📘 Add Material</button>
@@ -532,12 +513,10 @@
                             <th>Date</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr><td>Kalle V</td><td>78</td><td>2025-12-01</td></tr>
-                        <tr><td>Lisa M</td><td>85</td><td>2025-12-05</td></tr>
-                        <tr><td></td><td></td><td></td></tr>
-                        <tr><td></td><td></td><td></td></tr>
-                    </tbody>
+                    <tbody id="studentTableBody">
+    <tr><td colspan="3">Loading students...</td></tr>
+</tbody>
+
                 </table>
             </section>
         </main>
@@ -591,15 +570,15 @@
             
             <div class="modal-body">
                 <p>Use this to create reading content for the students.</p>
-                <form action="add_material.php" method="POST">
-                    <label for="material-title">Material Title (e.g., Photosynthesis)</label>
-                    <input type="text" id="material-title" name="title" required>
+                <form id="addMaterialForm" method="POST"> 
+    <label for="material-title">Material Title (e.g., Photosynthesis)</label>
+    <input type="text" id="material-title" name="title" required>
 
-                    <label for="material-content">Content (HTML or simple text)</label>
-                    <textarea id="material-content" name="content" rows="10" required></textarea>
-                    
-                    <button type="submit" class="enter-btn" style="float: right;">Create Material</button>
-                </form>
+    <label for="material-content">Content (HTML or simple text)</label>
+    <textarea id="material-content" name="content" rows="10" required></textarea>
+    
+    <button type="submit" class="enter-btn" style="float: right;">Create Material</button>
+</form>
             </div>
         </div>
     </div>
@@ -610,35 +589,12 @@
                 <span class="close-btn" onclick="closeModal('manageStudentsModal')">&times;</span>
             </div>
 
-            <div class="modal-body">
-                <p>Current Class: <strong>Special Klass A</strong></p>
-                <div class="registration-code">
-                    <h5>Class Registation Code</h5>
-                    <div class="code-display">
-                        <div class="code-box">RXG-4JT-B8P</div>
-                        <div class="code-actions">
-                            <button class="copy-btn">Copy</button>
-                            <button class="new-code-btn">New Code</button>
-                        </div>
-                    </div>
-                </div>
-
+        
                 <div class="student-list">
-                    <h5>Student Name</h5>
-                    <div class="student-list-item">
-                        <span>Kalle V</span>
-                        <div class="student-actions">
-                            <i class="fas fa-edit"></i>
-                            <i class="fas fa-trash-alt" style="color: var(--remove-red);"></i>
-                        </div>
-                    </div>
-                    <div class="student-list-item">
-                        <span>Lisa M</span>
-                        <div class="student-actions">
-                            <i class="fas fa-edit"></i>
-                            <i class="fas fa-trash-alt" style="color: var(--remove-red);"></i>
-                        </div>
-                    </div>
+    <h5>Students</h5>
+    <div id="studentList">Laddar...</div>
+</div>
+
                 </div>
             </div>
         </div>
@@ -659,6 +615,98 @@
                 event.target.style.display = "none";
             }
         }
+
+        async function loadStudents(classId) {
+    const res = await fetch(`./api/get_students_by_class.php?class_id=${classId}`);
+    const students = await res.json();
+
+    const tbody = document.getElementById('studentTableBody');
+    tbody.innerHTML = '';
+
+    if (students.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3">No students</td></tr>';
+        return;
+    }
+
+    function openManageStudents(classId) {
+    fetch(`api/get_class_students.php?class_id=${classId}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.status !== "success") return;
+
+            const list = document.getElementById("studentList");
+            list.innerHTML = "";
+
+            if (data.students.length === 0) {
+                list.innerHTML = "<p>Inga studenter ännu.</p>";
+                return;
+            }
+
+            data.students.forEach(s => {
+                list.innerHTML += `
+                    <div class="student-list-item">
+                        <span>${s.username}</span>
+                    </div>
+                `;
+            });
+        });
+
+    openModal("manageStudentsModal");
+}
+
+
+    students.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${s.username}</td>
+            <td>${s.xp}</td>
+            <td>${s.created_at}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+}
+
+// TEMP: använd klass 1 tills dropdown är kopplad
+loadStudents(1);
+
+async function loadMaterials() {
+    const res = await fetch('../api/get_materials.php');
+    const materials = await res.json();
+
+    const list = document.getElementById('materialList');
+    list.innerHTML = '';
+
+    if (materials.length === 0) {
+        list.innerHTML = '<p>No materials yet</p>';
+        return;
+    }
+
+    materials.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+            <span class="item-title">📘 ${m.title}</span>
+            <div class="item-actions">
+                <button class="remove-btn" onclick="deleteMaterial(${m.id})">Remove</button>
+            </div>
+        `;
+        list.appendChild(div);
+    });
+}
+
+async function deleteMaterial(id) {
+    if (!confirm('Remove this material?')) return;
+
+    await fetch('./api/delete_material.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `id=${id}`
+    });
+
+    loadMaterials();
+}
+
+loadMaterials();
         
         // FUTURE STEP: JavaScript logic for dynamic quiz form content will go here.
     </script>

@@ -4,6 +4,11 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 include 'db.php';
 header('Content-Type: application/json');
+session_start();
+
+$_SESSION['user_id'] = $user['id'];
+$_SESSION['role'] = $user['role'];
+$_SESSION['class_id'] = $user['class_id'];
 
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
