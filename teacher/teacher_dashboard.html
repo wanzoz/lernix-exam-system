@@ -72,6 +72,44 @@
             cursor: pointer;
         }
 
+        /* --- New Profile Dropdown Styles --- */
+.user-profile {
+    position: relative; /* Container for the dropdown menu */
+}
+
+.user-profile-dropdown {
+    display: none; /* Hidden by default, toggled by JS */
+    position: absolute;
+    top: 40px; /* Position under the icon */
+    right: 0;
+    background-color: white;
+    min-width: 160px;
+    box-shadow: var(--panel-shadow);
+    border-radius: var(--border-radius);
+    padding: 10px 0;
+    z-index: 101;
+}
+
+.dropdown-header {
+    padding: 8px 15px;
+    font-weight: bold;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 5px;
+}
+
+.dropdown-item a {
+    display: block;
+    padding: 8px 15px;
+    text-decoration: none;
+    color: var(--remove-red);
+    cursor: pointer;
+}
+
+.dropdown-item a:hover {
+    background-color: var(--background-light);
+}
+
         /* --- Class Selector --- */
         .class-selector {
             margin-bottom: 25px;
@@ -389,6 +427,38 @@
         .management-panel {
             grid-area: quiz; /* Reuse the grid area */
         }
+
+        .question-selection-list {
+    max-height: 300px; /* Gör listan skrollbar */
+    overflow-y: auto;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: var(--border-radius);
+}
+
+.question-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    border-bottom: 1px dotted #eee;
+}
+
+.question-list-item:last-child {
+    border-bottom: none;
+}
+
+.question-checkbox {
+    width: auto; /* Återställ bredden för checkbox */
+    margin-left: 10px;
+}
+
+.question-text {
+    flex-grow: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
         
         .item-list {
             margin-top: 10px;
@@ -453,26 +523,84 @@
             width: 600px; 
         }
 
+        @media (max-width: 768px) {
+
+    body {
+        padding: 10px;
+    }
+
+    .dashboard-container {
+        padding: 15px;
+    }
+
+    /* Header */
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .title {
+        font-size: 1.4em;
+    }
+
+    /* MAIN GRID → EN KOLUMN */
+    .main-content {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "quiz"
+            "overview"
+            "progress";
+    }
+
+    /* Buttons */
+    .admin-buttons {
+        flex-direction: column;
+    }
+
+    /* Modals */
+    .modal-content {
+        width: 95% !important;
+        margin: 20px auto;
+    }
+
+    /* Tables */
+    table {
+        font-size: 14px;
+    }
+}
+
+
     </style>
 </head>
 
 <body>
 
     <div class="dashboard-container">
-        <header class="dashboard-header">
+<header class="dashboard-header">
             <div class="header-left">
                 <div class="logo">Lernix</div>
             </div>
             <div class="title">Admin</div>
+            
             <nav class="user-nav">
-                <i class="fas fa-home"></i>
-                <i class="fas fa-user-circle"></i>
+                <div class="user-profile">
+                    <i class="fas fa-user-circle" id="profileIcon"></i>
+                    
+                    <div id="profileDropdown" class="user-profile-dropdown">
+                        <div class="dropdown-header" id="dropdownUsername">Loading...</div>
+                        
+<div class="dropdown-item">
+    <a href="#" id="logoutButton">Logga ut <i class="fas fa-sign-out-alt"></i></a>
+</div>
+                    </div>
+                </div>
             </nav>
-        </header>
+            </header>
 
-        <div class="class-selector">
-            Current Class: <select><option>Special Klass A</option></select>
-        </div>
+<label for="class-select"><strong>Välj klass</strong></label>
+<select id="class-select"></select>
+
 
         <main class="main-content">
             <section class="management-panel">
@@ -521,46 +649,30 @@
             </section>
         </main>
     </div>
-
-    <div id="addQuizModal" class="modal add-quiz-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h4>Add Quiz (5 Types)</h4>
-                <span class="close-btn" onclick="closeModal('addQuizModal')">&times;</span>
-            </div>
             
-            <div class="modal-body">
-                <p>Select exercise type</p>
-                <div class="exercise-type-selector">
-                    <ul class="exercise-type-list">
-                        <li class="selected">1. Multiple-choice questions</li>
-                        <li>2. Order of events (Sorting exercise)</li>
-                        <li>3. Match concepts (Pairing)</li>
-                        <li>4. True/False statements</li>
-                        <li>5. Simple drag-and-drop-exercise</li>
-                    </ul>
-                    <div class="question-answer-form">
-                        <label for="question-input">Question/Task Description</label>
-                        <input type="text" id="question-input" placeholder="Input..." required>
-                        <label for="answer-input">Answers/Options</label>
-                        <div class="answer-field">
-                            <input type="text" placeholder="Option A" required>
-                            <input type="checkbox" checked>
-                        </div>
-                         <div class="answer-field">
-                            <input type="text" placeholder="Option B" required>
-                            <input type="checkbox">
-                        </div>
-                        <div class="answer-field">
-                            <input type="text" placeholder="Option C" required>
-                            <input type="checkbox">
-                        </div>
-                        <button class="enter-btn">Save Question</button>
+<div id="addQuizModal" class="modal add-quiz-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>📝 Create New Quiz</h4>
+            <span class="close-btn" onclick="closeModal('addQuizModal')">&times;</span>
+        </div>
+        
+        <div class="modal-body">
+            <form id="createQuizForm">
+                <label for="quiz-title-input">Quiz Title</label>
+                <input type="text" id="quiz-title-input" name="quiz_title" placeholder="e.g. Photosynthesis Basics" required>
+                
+                <hr style="margin: 20px 0;">
+
+                <h5>Select Exercises/Questions</h5>
+                <div class="question-selection-list" id="questionSelectionList">
                     </div>
-                </div>
-            </div>
+
+                <button type="submit" class="enter-btn">Create Quiz</button>
+            </form>
         </div>
     </div>
+</div>
     <div id="addMaterialModal" class="modal add-material-modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -601,6 +713,9 @@
     </div>
 
     <script>
+
+        let editingMaterialId = null;
+
         function openModal(modalId) {
             document.getElementById(modalId).style.display = "block";
         }
@@ -616,6 +731,142 @@
             }
         }
 
+        const EXERCISE_TYPES = {
+    'mcq': 'Multiple-choice',
+    'ordering': 'Order of events',
+    'pairing': 'Match concepts',
+    'tf': 'True/False',
+    'text': 'Drag-and-drop/Text'
+};
+
+/**
+ * Laddar alla befintliga övningar och fyller i modalen.
+ */
+async function loadExercisesForQuiz() {
+    const listContainer = document.getElementById('questionSelectionList');
+    listContainer.innerHTML = 'Laddar tillgängliga frågor...';
+    
+    // OBS: Du måste skapa denna API-endpoint (t.ex. /api/get_all_exercises.php)
+const res = await fetch('/Lernix/api/get_exercises.php');
+
+    if (!res.ok) {
+        listContainer.innerHTML = '<p style="color: red;">Kunde inte ladda övningar.</p>';
+        return;
+    }
+    
+    const exercises = await res.json();
+    
+    if (exercises.length === 0) {
+        listContainer.innerHTML = '<p>Inga övningar tillgängliga. Lägg till en övning först.</p>';
+        return;
+    }
+
+    listContainer.innerHTML = ''; // Rensa "Laddar..."
+
+    exercises.forEach(exercise => {
+        const typeText = EXERCISE_TYPES[exercise.type] || 'Okänd typ';
+        
+        const div = document.createElement('div');
+        div.className = 'question-list-item';
+        div.innerHTML = `
+            <span class="question-text">
+                [${typeText}] ${exercise.question}
+            </span>
+            <input 
+                type="checkbox" 
+                class="question-checkbox" 
+                name="selected_exercises" 
+                value="${exercise.id}"
+            >
+        `;
+        listContainer.appendChild(div);
+    });
+}
+
+/**
+ * Hanterar formuläret för att skapa en ny Quiz.
+ */
+document.getElementById('createQuizForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const title = document.getElementById('quiz-title-input').value;
+    const selectedCheckboxes = document.querySelectorAll('#questionSelectionList input[name="selected_exercises"]:checked');
+    
+    if (selectedCheckboxes.length === 0) {
+        alert('Välj minst en fråga för att skapa quizet.');
+        return;
+    }
+    
+    const exercise_ids = Array.from(selectedCheckboxes).map(cb => cb.value);
+    
+const data = {
+    title: title,
+    description: "",
+    class_id: document.getElementById("class-select").value
+};
+
+
+    // Skicka till backend (du måste skapa denna PHP-fil)
+    const res = await fetch('../api/create_quiz.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    if (result.status === 'success') {
+        alert('Quiz skapades framgångsrikt!');
+        closeModal('addQuizModal');
+        // Lägg till funktion för att ladda om Quiz-listan (om du har en)
+        // loadQuizzes(); 
+    } else {
+        alert('Kunde inte skapa quiz: ' + (result.message || 'Okänt fel'));
+    }
+});
+
+// Uppdatera openModal för att ladda listan vid öppning
+function openModal(modalId) {
+    document.getElementById(modalId).style.display = "block";
+    if (modalId === 'addQuizModal') {
+        loadExercisesForQuiz();
+    }
+    // ... (resten av logiken för andra modaler)
+}
+
+document.getElementById('addMaterialForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    formData.append('class_id', document.getElementById('class-select').value);
+
+    if (editingMaterialId) {
+        formData.append('id', editingMaterialId);
+    }
+
+    const api = editingMaterialId
+        ? '../api/update_material.php'
+        : '../api/add_materials.php';
+
+    const res = await fetch(api, {
+        method: 'POST',
+        body: formData
+    });
+
+    const result = await res.json();
+
+    if (result.status === 'success') {
+        alert('Saved!');
+        editingMaterialId = null;
+        this.reset();
+        closeModal('addMaterialModal');
+        loadMaterials();
+    } else {
+        alert('Error saving material');
+    }
+});
+
+
         async function loadStudents(classId) {
     const res = await fetch(`./api/get_students_by_class.php?class_id=${classId}`);
     const students = await res.json();
@@ -627,6 +878,37 @@
         tbody.innerHTML = '<tr><td colspan="3">No students</td></tr>';
         return;
     }
+
+    async function loadTeacherClasses() {
+    const res = await fetch('../api/get_teacher_classes.php');
+    const data = await res.json();
+
+    if (data.status !== 'success') {
+        alert("Du är inte inloggad som lärare");
+        return;
+    }
+
+    const select = document.getElementById('class-select');
+    select.innerHTML = "";
+
+    if (data.classes.length === 0) {
+        select.innerHTML = "<option>Inga klasser</option>";
+        return;
+    }
+
+    data.classes.forEach(cls => {
+        const opt = document.createElement("option");
+        opt.value = cls.id;
+        opt.textContent = `${cls.name} (${cls.registration_code})`;
+        select.appendChild(opt);
+    });
+
+    // Auto-load första klassen
+    loadDashboardData(select.value);
+}
+
+document.addEventListener("DOMContentLoaded", loadTeacherClasses);
+
 
     function openManageStudents(classId) {
     fetch(`api/get_class_students.php?class_id=${classId}`)
@@ -669,6 +951,49 @@
 // TEMP: använd klass 1 tills dropdown är kopplad
 loadStudents(1);
 
+// ... (befintlig JavaScript)
+
+document.addEventListener("DOMContentLoaded", function() {
+    // Togglar synligheten för profildroppmenyn
+    const profileIcon = document.getElementById('profileIcon');
+    const profileDropdown = document.getElementById('profileDropdown');
+
+    profileIcon.addEventListener('click', function(e) {
+        e.stopPropagation(); // Förhindra att klicket stänger menyn omedelbart
+        profileDropdown.style.display = profileDropdown.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // Stänger dropdown-menyn om man klickar någon annanstans på sidan
+    window.addEventListener('click', function(e) {
+        if (!profileDropdown.contains(e.target) && !profileIcon.contains(e.target)) {
+            profileDropdown.style.display = 'none';
+        }
+    });
+
+    // **Laddar användarnamnet (Antaget API)**
+    async function loadUsername() {
+        // OBS! Du behöver en PHP-fil (t.ex. /api/get_user_info.php) som returnerar { username: "..." }
+        try {
+            const res = await fetch('../api/get_user_info.php');
+            const data = await res.json();
+
+            if (data.username) {
+                document.getElementById('dropdownUsername').textContent = data.username;
+            } else {
+                document.getElementById('dropdownUsername').textContent = 'Admin User'; // Fallback
+            }
+        } catch (error) {
+            console.error('Kunde inte ladda användarnamn:', error);
+            document.getElementById('dropdownUsername').textContent = 'Admin User'; // Fallback vid fel
+        }
+    }
+
+    loadUsername();
+    loadTeacherClasses(); // Din befintliga funktion
+});
+
+// ... (Resten av din befintliga JavaScript-kod)
+
 async function loadMaterials() {
     const res = await fetch('../api/get_materials.php');
     const materials = await res.json();
@@ -684,15 +1009,38 @@ async function loadMaterials() {
     materials.forEach(m => {
         const div = document.createElement('div');
         div.className = 'list-item';
-        div.innerHTML = `
-            <span class="item-title">📘 ${m.title}</span>
-            <div class="item-actions">
-                <button class="remove-btn" onclick="deleteMaterial(${m.id})">Remove</button>
-            </div>
-        `;
+div.innerHTML = `
+    <span class="item-title" style="cursor:pointer"
+          onclick="openMaterial(${m.id})">
+        📘 ${m.title}
+    </span>
+    <div class="item-actions">
+        <button onclick="editMaterial(${m.id})">Edit</button>
+        <button class="remove-btn" onclick="deleteMaterial(${m.id})">Remove</button>
+    </div>
+`;
+
+
         list.appendChild(div);
     });
 }
+function openMaterial(id) {
+    window.location.href = `view_material.html?id=${id}`;
+}
+
+
+async function editMaterial(id) {
+    const res = await fetch(`../api/get_material.php?id=${id}`);
+    const m = await res.json();
+
+    editingMaterialId = id;
+
+    document.getElementById('material-title').value = m.title;
+    document.getElementById('material-content').value = m.content;
+
+    openModal('addMaterialModal');
+}
+
 
 async function deleteMaterial(id) {
     if (!confirm('Remove this material?')) return;
@@ -708,6 +1056,42 @@ async function deleteMaterial(id) {
 
 loadMaterials();
         
+document.addEventListener("DOMContentLoaded", function() {
+    // ... (All din befintliga DOMContentLoaded-logik) ...
+
+    const logoutBtn = document.getElementById('logoutButton');
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener('click', async function(e) {
+            e.preventDefault(); // Stoppa webbläsaren från att följa länken
+
+            try {
+                // ANVÄND ABSOLUT SÖKVÄG
+                const res = await fetch('/Lernix/api/logout.php', {
+                    method: 'POST' // Det är säkrare att använda POST för åtgärder
+                });
+                
+                const result = await res.json();
+
+                if (result.status === 'ok') {
+                    // Omdirigera till inloggningssidan efter framgångsrik utloggning
+                    window.location.href = '/Lernix/index.html'; 
+                } else {
+                    alert("Kunde inte logga ut. Försök igen.");
+                }
+
+            } catch (error) {
+                console.error('Logout error:', error);
+                alert("Ett serverfel uppstod vid utloggning.");
+                
+                // TIPS: Omdirigera ändå vid fel, sessionen är troligen förstörd
+                window.location.href = '/Lernix/index.html';
+            }
+        });
+    }
+
+    // ... (Resten av din befintliga DOMContentLoaded-logik) ...
+});
         // FUTURE STEP: JavaScript logic for dynamic quiz form content will go here.
     </script>
 

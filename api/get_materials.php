@@ -1,29 +1,14 @@
 <?php
 session_start();
+header("Content-Type: application/json");
+
 require_once "db.php";
 
-if (!isset($_SESSION['user_id'])) {
-    echo json_encode([
-        "status" => "not_logged_in"
-    ]);
-    exit;
-}
+$id = intval($_GET["id"] ?? 0);
 
-$sql = "SELECT id, title, content FROM materials ORDER BY id DESC";
-$result = $conn->query($sql);
+$stmt = $conn->prepare("SELECT id, title, content FROM materials WHERE id = ?");
+$stmt->bind_param("i", $id);
+$stmt->execute();
 
-$materials = [];
-
-while ($row = $result->fetch_assoc()) {
-    $materials[] = [
-        "id" => $row["id"],
-        "title" => $row["title"],
-        // kort preview (för kortet)
-        "preview" => mb_substr(strip_tags($row["content"]), 0, 100) . "..."
-    ];
-}
-
-echo json_encode([
-    "status" => "success",
-    "materials" => $materials
-]);
+$result = $stmt->get_result();
+echo json_encode($result->fetch_assoc());

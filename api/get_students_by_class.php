@@ -1,26 +1,31 @@
 <?php
-header('Content-Type: application/json');
-include 'db.php';
+session_start();
+require_once "db.php";
 
-$class_id = $_GET['class_id'] ?? 0;
-
-if ($class_id == 0) {
-    echo json_encode([]);
+if (!isset($_SESSION['user_id'])) {
+    echo json_encode(["status" => "not_logged_in"]);
     exit;
 }
 
-$stmt = $conn->prepare("
-    SELECT username, xp, level, created_at 
-    FROM users 
-    WHERE role = 'student' AND class_id = ?
-");
-$stmt->bind_param("i", $class_id);
-$stmt->execute();
-$result = $stmt->get_result();
+$classId = intval($_GET['class_id'] ?? 0);
 
+$stmt = $conn->prepare("
+    SELECT u.username
+    FROM users u
+    JOIN class_students cs ON cs.user_id = u.id
+    WHERE cs.class_id = ?
+");
+$stmt->bind_param("i", $classId);
+$stmt->execute();
+
+$res = $stmt->get_result();
 $students = [];
-while ($row = $result->fetch_assoc()) {
+
+while ($row = $res->fetch_assoc()) {
     $students[] = $row;
 }
 
-echo json_encode($students);
+echo json_encode([
+    "status" => "success",
+    "students" => $students
+]);
