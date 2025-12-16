@@ -614,6 +614,7 @@
                 <div class="admin-buttons">
                     <button class="add-material-btn" onclick="openModal('addMaterialModal')">📘 Add Material</button>
                     <button class="add-quiz-btn" onclick="openModal('addQuizModal')">📝 Add Quiz</button>
+                    <button class="add-exercise-btn" onclick="openModal('addExerciseModal')">➕ Add Exercise</button>
                 </div>
             </section>
             <section class="overview-panel">
@@ -658,31 +659,87 @@
         </div>
         
         <div class="modal-body">
-            <form id="createExerciseForm">
-                <label for="exercise-type">Exercise Type</label>
-                <select id="exercise-type" name="type" required style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #ccc;">
-                    <option value="mcq">Multiple-choice Question (MCQ)</option>
-                    <option value="tf">True/False</option>
-                    <option value="text">Fill-in-the-Blank</option>
-                </select>
+<!-- HTML Form -->
+<form id="createExerciseForm">
+    <label for="exercise-type">Exercise Type</label>
+    <select id="exercise-type" name="type" required style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #ccc;">
+        <option value="mcq">Flervalsfrågor (MCQ)</option>
+        <option value="ordering">Sorteringsövning</option>
+        <option value="pairing">Para ihop begrepp</option>
+        <option value="tf">Sant/Falskt</option>
+        <option value="text">Drag-and-drop</option>
+    </select>
 
-                <div id="exercise-details">
-                    <label for="exercise-question">Question</label>
-                    <input type="text" id="exercise-question" name="question" placeholder="e.g. What is photosynthesis?" required>
+    <!-- MCQ Fields (Multiple-choice) -->
+    <div id="mcq-fields" class="exercise-fields">
+        <label for="exercise-question">Question</label>
+        <input type="text" id="exercise-question" name="question" placeholder="e.g. What is photosynthesis?" required>
 
-                    <label>Correct Answer (MCQ)</label>
-                    <input type="text" name="correct_answer" placeholder="e.g. A" required>
-                    
-                    <label>Option A</label>
-                    <input type="text" name="option_a" placeholder="Option A text">
+        <label>Correct Answer (MCQ)</label>
+        <input type="text" name="correct_answer" placeholder="e.g. A" required>
+        
+        <label>Option A</label>
+        <input type="text" name="option_a" placeholder="Option A text">
 
-                    </div>
-                
-                <button type="submit" class="enter-btn">Save Exercise</button>
-            </form>
-        </div>
+        <label>Option B</label>
+        <input type="text" name="option_b" placeholder="Option B text">
     </div>
-</div>
+
+    <!-- Ordering Fields (Sorteringsövning) -->
+    <div id="ordering-fields" class="exercise-fields" style="display:none;">
+        <label for="exercise-question">Question</label>
+        <input type="text" id="exercise-question" name="question" placeholder="e.g. Order the steps of photosynthesis" required>
+
+        <label>Correct Answer (Ordering)</label>
+        <input type="text" name="correct_answer" placeholder="Correct order" required>
+        
+        <label>Option A</label>
+        <input type="text" name="option_a" placeholder="Option A text">
+
+        <label>Option B</label>
+        <input type="text" name="option_b" placeholder="Option B text">
+    </div>
+
+    <!-- Pairing Fields (Para ihop begrepp) -->
+    <div id="pairing-fields" class="exercise-fields" style="display:none;">
+        <label for="exercise-question">Question</label>
+        <input type="text" id="exercise-question" name="question" placeholder="e.g. Match the terms" required>
+
+        <label>Correct Answer (Pairing)</label>
+        <input type="text" name="correct_answer" placeholder="Correct pairing" required>
+        
+        <label>Option A</label>
+        <input type="text" name="option_a" placeholder="Option A text">
+
+        <label>Option B</label>
+        <input type="text" name="option_b" placeholder="Option B text">
+    </div>
+
+    <!-- True/False Fields -->
+    <div id="tf-fields" class="exercise-fields" style="display:none;">
+        <label for="exercise-question">Question</label>
+        <input type="text" id="exercise-question" name="question" placeholder="e.g. Is the sky blue?" required>
+
+        <label>Correct Answer (True/False)</label>
+        <select name="correct_answer" required>
+            <option value="true">True</option>
+            <option value="false">False</option>
+        </select>
+    </div>
+
+    <!-- Drag-and-Drop Fields -->
+    <div id="text-fields" class="exercise-fields" style="display:none;">
+        <label for="exercise-question">Question</label>
+        <input type="text" id="exercise-question" name="question" placeholder="e.g. Drag and drop to complete" required>
+
+        <label>Correct Answer (Drag-and-drop)</label>
+        <input type="text" name="correct_answer" placeholder="e.g. Photosynthesis" required>
+    </div>
+
+    <button type="submit">Save Exercise</button>
+</form>
+
+
             
 <div id="addQuizModal" class="modal add-quiz-modal">
     <div class="modal-content">
@@ -746,332 +803,382 @@
         </div>
     </div>
 
-    <script>
+    <div id="addExerciseModal" class="modal add-quiz-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>➕ Create New Exercise/Question</h4>
+            <span class="close-btn" onclick="closeModal('addExerciseModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <form id="createExerciseForm">
+                <label for="exercise-title">Title</label>
+                <input type="text" id="exercise-title" name="title" required>
 
-        let editingMaterialId = null;
-        
-        function openModal(modalId) {
-            document.getElementById(modalId).style.display = "block";
-        }
+                <label for="exercise-content">Content</label>
+                <textarea id="exercise-content" name="content" required></textarea>
 
-        function closeModal(modalId) {
-            document.getElementById(modalId).style.display = "none";
-        }
+                <label for="exercise-type">Exercise Type</label>
+                <select id="exercise-type" name="type" required>
+                    <option value="mcq">Multiple-choice</option>
+                    <option value="tf">True/False</option>
+                    <option value="text">Fill-in-the-Blank</option>
+                </select>
 
-        // Close the modal if the user clicks anywhere outside of the modal content
-        window.onclick = function(event) {
-            if (event.target.classList.contains('modal')) {
-                event.target.style.display = "none";
-            }
-        }
+                <label for="correct-answer">Correct Answer</label>
+                <input type="text" id="correct-answer" name="correct_answer" required>
 
-        const EXERCISE_TYPES = {
-    'mcq': 'Multiple-choice',
-    'ordering': 'Order of events',
-    'pairing': 'Match concepts',
-    'tf': 'True/False',
-    'text': 'Drag-and-drop/Text'
-};
+                <button type="submit">Save Exercise</button>
+            </form>
+        </div>
+    </div>
+</div>
 
-/**
- * Laddar alla befintliga övningar och fyller i modalen.
- */
-async function loadExercisesForQuiz() {
-    const listContainer = document.getElementById('questionSelectionList');
-    listContainer.innerHTML = 'Laddar tillgängliga frågor...';
-    
-    // OBS: Du måste skapa denna API-endpoint (t.ex. /api/get_all_exercises.php)
-const res = await fetch('/Lernix/api/get_exercises.php');
 
-    if (!res.ok) {
-        listContainer.innerHTML = '<p style="color: red;">Kunde inte ladda övningar.</p>';
-        return;
-    }
-    
-    const exercises = await res.json();
-    
-    if (exercises.length === 0) {
-        listContainer.innerHTML = '<p>Inga övningar tillgängliga. Lägg till en övning först.</p>';
-        return;
+<script>
+    let editingMaterialId = null;
+
+    // Open and close modal
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = "block";
     }
 
-    listContainer.innerHTML = ''; // Rensa "Laddar..."
-
-    exercises.forEach(exercise => {
-        const typeText = EXERCISE_TYPES[exercise.type] || 'Okänd typ';
-        
-        const div = document.createElement('div');
-        div.className = 'question-list-item';
-        div.innerHTML = `
-            <span class="question-text">
-                [${typeText}] ${exercise.question}
-            </span>
-            <input 
-                type="checkbox" 
-                class="question-checkbox" 
-                name="selected_exercises" 
-                value="${exercise.id}"
-            >
-        `;
-        listContainer.appendChild(div);
-    });
-}
-
-/**
- * Hanterar formuläret för att skapa en ny Quiz.
- */
-document.getElementById('createQuizForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-    
-    const title = document.getElementById('quiz-title-input').value;
-    const selectedCheckboxes = document.querySelectorAll('#questionSelectionList input[name="selected_exercises"]:checked');
-    
-    if (selectedCheckboxes.length === 0) {
-        alert('Välj minst en fråga för att skapa quizet.');
-        return;
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = "none";
     }
-    
-    const exercise_ids = Array.from(selectedCheckboxes).map(cb => cb.value);
-    
-const data = {
-    title: title,
-    description: "",
-    class_id: document.getElementById("class-select").value
-};
 
+    // Dynamically show fields based on the exercise type
+    document.getElementById('exercise-type').addEventListener('change', function() {
+        var type = this.value;
 
-    // Skicka till backend (du måste skapa denna PHP-fil)
-    const res = await fetch('../api/create_quiz.php', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        // Hide all exercise fields
+        document.querySelectorAll('.exercise-fields').forEach(function(field) {
+            field.style.display = 'none';
+        });
+
+        // Show the relevant fields based on the selected type
+        if (type === 'mcq') {
+            document.getElementById('mcq-fields').style.display = 'block';
+        } else if (type === 'tf') {
+            document.getElementById('tf-fields').style.display = 'block';
+        } else if (type === 'text') {
+            document.getElementById('text-fields').style.display = 'block';
+        }
     });
 
-    const result = await res.json();
+    // Trigger the change event on page load to initialize the correct fields
+    document.getElementById('exercise-type').dispatchEvent(new Event('change'));
 
-    if (result.status === 'success') {
-        alert('Quiz skapades framgångsrikt!');
-        closeModal('addQuizModal');
-        // Lägg till funktion för att ladda om Quiz-listan (om du har en)
-        // loadQuizzes(); 
-    } else {
-        alert('Kunde inte skapa quiz: ' + (result.message || 'Okänt fel'));
-    }
-});
+    // Handle the exercise form submission
+    document.getElementById('createExerciseForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
 
-// Uppdatera openModal för att ladda listan vid öppning
-function openModal(modalId) {
-    document.getElementById(modalId).style.display = "block";
-    if (modalId === 'addQuizModal') {
-        loadExercisesForQuiz();
-    }
-    // ... (resten av logiken för andra modaler)
-}
+        const title = document.getElementById('exercise-title').value;
+        const content = document.getElementById('exercise-content').value;
+        const type = document.getElementById('exercise-type').value;
+        const correctAnswer = document.getElementById('correct-answer').value;
 
-        async function loadStudents(classId) {
-    const res = await fetch(`./api/get_students_by_class.php?class_id=${classId}`);
-    const students = await res.json();
+        const data = {
+            title: title,
+            content: content,
+            type: type,
+            correct_answer: correctAnswer
+        };
 
-    const tbody = document.getElementById('studentTableBody');
-    tbody.innerHTML = '';
+        // Send the data to backend
+        const res = await fetch('/Lernix/api/add_exercise.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
 
-    if (students.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3">No students</td></tr>';
-        return;
-    }
-
-    async function loadTeacherClasses() {
-    const res = await fetch('../api/get_teacher_classes.php');
-    const data = await res.json();
-
-    if (data.status !== 'success') {
-        alert("Du är inte inloggad som lärare");
-        return;
-    }
-
-    const select = document.getElementById('class-select');
-    select.innerHTML = "";
-
-    if (data.classes.length === 0) {
-        select.innerHTML = "<option>Inga klasser</option>";
-        return;
-    }
-
-    data.classes.forEach(cls => {
-        const opt = document.createElement("option");
-        opt.value = cls.id;
-        opt.textContent = `${cls.name} (${cls.registration_code})`;
-        select.appendChild(opt);
+        const result = await res.json();
+        if (result.status === 'success') {
+            alert('Exercise added successfully!');
+            closeModal('addExerciseModal');
+            // Optionally, reload or update the exercise list
+        } else {
+            alert('Failed to add exercise: ' + result.message);
+        }
     });
 
-    // Auto-load första klassen
-    loadDashboardData(select.value);
-}
+    /**
+     * Laddar alla befintliga övningar och fyller i modalen.
+     */
+    async function loadExercisesForQuiz() {
+        const listContainer = document.getElementById('questionSelectionList');
+        listContainer.innerHTML = 'Laddar tillgängliga frågor...';
 
-document.addEventListener("DOMContentLoaded", loadTeacherClasses);
+        // OBS: Du måste skapa denna API-endpoint (t.ex. /api/get_all_exercises.php)
+        const res = await fetch('/Lernix/api/get_exercises.php');
 
+        if (!res.ok) {
+            listContainer.innerHTML = '<p style="color: red;">Kunde inte ladda övningar.</p>';
+            return;
+        }
 
-    function openManageStudents(classId) {
-    fetch(`api/get_class_students.php?class_id=${classId}`)
-        .then(res => res.json())
-        .then(data => {
-            if (data.status !== "success") return;
+        const exercises = await res.json();
 
-            const list = document.getElementById("studentList");
-            list.innerHTML = "";
+        if (exercises.length === 0) {
+            listContainer.innerHTML = '<p>Inga övningar tillgängliga. Lägg till en övning först.</p>';
+            return;
+        }
 
-            if (data.students.length === 0) {
-                list.innerHTML = "<p>Inga studenter ännu.</p>";
+        listContainer.innerHTML = ''; // Rensa "Laddar..."
+
+        exercises.forEach(exercise => {
+            const typeText = EXERCISE_TYPES[exercise.type] || 'Okänd typ';
+
+            const div = document.createElement('div');
+            div.className = 'question-list-item';
+            div.innerHTML = `
+                <span class="question-text">
+                    [${typeText}] ${exercise.question}
+                </span>
+                <input 
+                    type="checkbox" 
+                    class="question-checkbox" 
+                    name="selected_exercises" 
+                    value="${exercise.id}"
+                >
+            `;
+            listContainer.appendChild(div);
+        });
+    }
+
+    /**
+     * Hanterar formuläret för att skapa en ny Quiz.
+     */
+    document.getElementById('createQuizForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const title = document.getElementById('quiz-title-input').value;
+        const selectedCheckboxes = document.querySelectorAll('#questionSelectionList input[name="selected_exercises"]:checked');
+
+        if (selectedCheckboxes.length === 0) {
+            alert('Välj minst en fråga för att skapa quizet.');
+            return;
+        }
+
+        const exercise_ids = Array.from(selectedCheckboxes).map(cb => cb.value);
+
+        const data = {
+            title: title,
+            description: "",
+            class_id: document.getElementById("class-select").value
+        };
+
+        // Skicka till backend (du måste skapa denna PHP-fil)
+        const res = await fetch('../api/create_quiz.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (result.status === 'success') {
+            alert('Quiz skapades framgångsrikt!');
+            closeModal('addQuizModal');
+            // Lägg till funktion för att ladda om Quiz-listan (om du har en)
+            // loadQuizzes(); 
+        } else {
+            alert('Kunde inte skapa quiz: ' + (result.message || 'Okänt fel'));
+        }
+    });
+
+    // Uppdatera openModal för att ladda listan vid öppning
+    function openModal(modalId) {
+        document.getElementById(modalId).style.display = "block";
+        if (modalId === 'addQuizModal') {
+            loadExercisesForQuiz();
+        }
+        // ... (resten av logiken för andra modaler)
+    }
+
+    async function loadStudents(classId) {
+        const res = await fetch(`./api/get_students_by_class.php?class_id=${classId}`);
+        const students = await res.json();
+
+        const tbody = document.getElementById('studentTableBody');
+        tbody.innerHTML = '';
+
+        if (students.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3">No students</td></tr>';
+            return;
+        }
+
+        async function loadTeacherClasses() {
+            const res = await fetch('../api/get_teacher_classes.php');
+            const data = await res.json();
+
+            if (data.status !== 'success') {
+                alert("Du är inte inloggad som lärare");
                 return;
             }
 
-            data.students.forEach(s => {
-                list.innerHTML += `
-                    <div class="student-list-item">
-                        <span>${s.username}</span>
-                    </div>
-                `;
+            const select = document.getElementById('class-select');
+            select.innerHTML = "";
+
+            if (data.classes.length === 0) {
+                select.innerHTML = "<option>Inga klasser</option>";
+                return;
+            }
+
+            data.classes.forEach(cls => {
+                const opt = document.createElement("option");
+                opt.value = cls.id;
+                opt.textContent = `${cls.name} (${cls.registration_code})`;
+                select.appendChild(opt);
             });
-        });
 
-    openModal("manageStudentsModal");
-}
-
-
-    students.forEach(s => {
-        const tr = document.createElement('tr');
-        tr.innerHTML = `
-            <td>${s.username}</td>
-            <td>${s.xp}</td>
-            <td>${s.created_at}</td>
-        `;
-        tbody.appendChild(tr);
-    });
-}
-
-// TEMP: använd klass 1 tills dropdown är kopplad
-loadStudents(1);
-
-// ... (befintlig JavaScript)
-
-document.addEventListener("DOMContentLoaded", function() {
-    // Togglar synligheten för profildroppmenyn
-    const profileIcon = document.getElementById('profileIcon');
-    const profileDropdown = document.getElementById('profileDropdown');
-
-    profileIcon.addEventListener('click', function(e) {
-        e.stopPropagation(); // Förhindra att klicket stänger menyn omedelbart
-        profileDropdown.style.display = profileDropdown.style.display === 'block' ? 'none' : 'block';
-    });
-
-    // Stänger dropdown-menyn om man klickar någon annanstans på sidan
-    window.addEventListener('click', function(e) {
-        if (!profileDropdown.contains(e.target) && !profileIcon.contains(e.target)) {
-            profileDropdown.style.display = 'none';
+            // Auto-load första klassen
+            loadDashboardData(select.value);
         }
-    });
 
-    // **Laddar användarnamnet (Antaget API)**
-    async function loadUsername() {
-        // OBS! Du behöver en PHP-fil (t.ex. /api/get_user_info.php) som returnerar { username: "..." }
-        try {
-            const res = await fetch('../api/get_user_info.php');
-            const data = await res.json();
+        document.addEventListener("DOMContentLoaded", loadTeacherClasses);
 
-            if (data.username) {
-                document.getElementById('dropdownUsername').textContent = data.username;
-            } else {
-                document.getElementById('dropdownUsername').textContent = 'Admin User'; // Fallback
-            }
-        } catch (error) {
-            console.error('Kunde inte ladda användarnamn:', error);
-            document.getElementById('dropdownUsername').textContent = 'Admin User'; // Fallback vid fel
-        }
-    }
+        function openManageStudents(classId) {
+            fetch(`api/get_class_students.php?class_id=${classId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status !== "success") return;
 
-    loadUsername();
-    loadTeacherClasses(); // Din befintliga funktion
-});
+                    const list = document.getElementById("studentList");
+                    list.innerHTML = "";
 
-// ... (Resten av din befintliga JavaScript-kod)
+                    if (data.students.length === 0) {
+                        list.innerHTML = "<p>Inga studenter ännu.</p>";
+                        return;
+                    }
 
-async function loadMaterials() {
-    const res = await fetch('../api/get_materials.php');
-    const materials = await res.json();
-
-    const list = document.getElementById('materialList');
-    list.innerHTML = '';
-
-    if (materials.length === 0) {
-        list.innerHTML = '<p>No materials yet</p>';
-        return;
-    }
-
-    materials.forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        div.innerHTML = `
-            <span class="item-title">📘 ${m.title}</span>
-            <div class="item-actions">
-                <button class="remove-btn" onclick="deleteMaterial(${m.id})">Remove</button>
-            </div>
-        `;
-        list.appendChild(div);
-    });
-}
-
-async function deleteMaterial(id) {
-    if (!confirm('Remove this material?')) return;
-
-    await fetch('./api/delete_material.php', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: `id=${id}`
-    });
-
-    loadMaterials();
-}
-
-loadMaterials();
-        
-document.addEventListener("DOMContentLoaded", function() {
-    // ... (All din befintliga DOMContentLoaded-logik) ...
-
-    const logoutBtn = document.getElementById('logoutButton');
-
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', async function(e) {
-            e.preventDefault(); // Stoppa webbläsaren från att följa länken
-
-            try {
-                // ANVÄND ABSOLUT SÖKVÄG
-                const res = await fetch('/Lernix/api/logout.php', {
-                    method: 'POST' // Det är säkrare att använda POST för åtgärder
+                    data.students.forEach(s => {
+                        list.innerHTML += `
+                            <div class="student-list-item">
+                                <span>${s.username}</span>
+                            </div>
+                        `;
+                    });
                 });
-                
-                const result = await res.json();
 
-                if (result.status === 'ok') {
-                    // Omdirigera till inloggningssidan efter framgångsrik utloggning
-                    window.location.href = '/Lernix/index.html'; 
-                } else {
-                    alert("Kunde inte logga ut. Försök igen.");
-                }
+            openModal("manageStudentsModal");
+        }
 
-            } catch (error) {
-                console.error('Logout error:', error);
-                alert("Ett serverfel uppstod vid utloggning.");
-                
-                // TIPS: Omdirigera ändå vid fel, sessionen är troligen förstörd
-                window.location.href = '/Lernix/index.html';
-            }
+        students.forEach(s => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${s.username}</td>
+                <td>${s.xp}</td>
+                <td>${s.created_at}</td>
+            `;
+            tbody.appendChild(tr);
         });
     }
 
-    // ... (Resten av din befintliga DOMContentLoaded-logik) ...
-});
-        // FUTURE STEP: JavaScript logic for dynamic quiz form content will go here.
-    </script>
+    // TEMP: använd klass 1 tills dropdown är kopplad
+    loadStudents(1);
+
+    document.addEventListener("DOMContentLoaded", function() {
+        // Togglar synligheten för profildroppmenyn
+        const profileIcon = document.getElementById('profileIcon');
+        const profileDropdown = document.getElementById('profileDropdown');
+
+        profileIcon.addEventListener('click', function(e) {
+            e.stopPropagation(); // Förhindra att klicket stänger menyn omedelbart
+            profileDropdown.style.display = profileDropdown.style.display === 'block' ? 'none' : 'block';
+        });
+
+        // Stänger dropdown-menyn om man klickar någon annanstans på sidan
+        window.addEventListener('click', function(e) {
+            if (!profileDropdown.contains(e.target) && !profileIcon.contains(e.target)) {
+                profileDropdown.style.display = 'none';
+            }
+        });
+
+        // **Laddar användarnamnet (Antaget API)**
+        async function loadUsername() {
+            try {
+                const res = await fetch('../api/get_user_info.php');
+                const data = await res.json();
+
+                if (data.username) {
+                    document.getElementById('dropdownUsername').textContent = data.username;
+                } else {
+                    document.getElementById('dropdownUsername').textContent = 'Admin User'; // Fallback
+                }
+            } catch (error) {
+                console.error('Kunde inte ladda användarnamn:', error);
+                document.getElementById('dropdownUsername').textContent = 'Admin User'; // Fallback vid fel
+            }
+        }
+
+        loadUsername();
+        loadTeacherClasses();
+    });
+
+        // Dynamically show fields based on the exercise type
+    document.getElementById('exercise-type').addEventListener('change', function() {
+        var type = this.value;
+
+        // Hide all exercise fields
+        document.querySelectorAll('.exercise-fields').forEach(function(field) {
+            field.style.display = 'none';
+        });
+
+        // Show the relevant fields based on the selected type
+        if (type === 'mcq') {
+            document.getElementById('mcq-fields').style.display = 'block';
+        } else if (type === 'ordering') {
+            document.getElementById('ordering-fields').style.display = 'block';
+        } else if (type === 'pairing') {
+            document.getElementById('pairing-fields').style.display = 'block';
+        } else if (type === 'tf') {
+            document.getElementById('tf-fields').style.display = 'block';
+        } else if (type === 'text') {
+            document.getElementById('text-fields').style.display = 'block';
+        }
+    });
+
+    // Trigger the change event on page load to initialize the correct fields
+    document.getElementById('exercise-type').dispatchEvent(new Event('change'));
+
+    // Handle the exercise form submission
+    document.getElementById('createExerciseForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const title = document.getElementById('exercise-title').value;
+        const content = document.getElementById('exercise-content').value;
+        const type = document.getElementById('exercise-type').value;
+        const correctAnswer = document.getElementById('correct-answer').value;
+
+        const data = {
+            title: title,
+            content: content,
+            type: type,
+            correct_answer: correctAnswer
+        };
+
+        // Send the data to backend
+        const res = await fetch('/Lernix/api/add_exercise.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        if (result.status === 'success') {
+            alert('Exercise added successfully!');
+            closeModal('addExerciseModal');
+            // Optionally, reload or update the exercise list
+        } else {
+            alert('Failed to add exercise: ' + result.message);
+        }
+    });
+</script>
+
 
 </body>
 </html>
