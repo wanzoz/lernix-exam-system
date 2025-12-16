@@ -1,44 +1,41 @@
-document.addEventListener("DOMContentLoaded", () => {
-    loadMaterials();
-});
+document.addEventListener("DOMContentLoaded", loadMaterials);
 
 function loadMaterials() {
     fetch("api/get_materials.php")
         .then(res => res.json())
         .then(data => {
-            if (data.status !== "success") {
-                document.querySelector("#materials-container").innerHTML =
-                    "<p class='empty'>Inga material tillgängliga.</p>";
+            const container = document.getElementById("materials-container");
+            container.innerHTML = "";
+
+            if (data.status === "not_logged_in") {
+                window.location.href = "index.html";
                 return;
             }
 
-            renderMaterials(data.materials);
+            if (!data.materials || data.materials.length === 0) {
+                container.innerHTML = "<p>No materials available.</p>";
+                return;
+            }
+
+            data.materials.forEach(mat => {
+                const card = document.createElement("div");
+                card.className = "material-card";
+                card.innerHTML = `
+                    <i class="fas fa-book"></i>
+                    <h4>${mat.title}</h4>
+                    <p>${mat.content.substring(0, 100)}...</p>
+                `;
+
+                card.addEventListener("click", () => {
+                    window.location.href = "api/view_material.php?id=" + mat.id;
+                });
+
+                container.appendChild(card);
+            });
         })
         .catch(err => {
-            console.error("Materials error:", err);
-            document.querySelector("#materials-container").innerHTML =
-                "<p class='empty'>Kunde inte ladda material.</p>";
+            console.error("Material load error:", err);
+            document.getElementById("materials-container").innerHTML =
+                "<p>Failed to load materials.</p>";
         });
-}
-
-function renderMaterials(list) {
-    const container = document.querySelector("#materials-container");
-    container.innerHTML = "";
-
-    list.forEach(item => {
-        const card = document.createElement("div");
-        card.className = "material-card";
-
-        card.innerHTML = `
-            <h3>${item.title}</h3>
-            <p>${item.description || ""}</p>
-            <button onclick="openMaterial('${item.file_url}')">Öppna</button>
-        `;
-
-        container.appendChild(card);
-    });
-}
-
-function openMaterial(url) {
-    window.open(url, "_blank");
 }

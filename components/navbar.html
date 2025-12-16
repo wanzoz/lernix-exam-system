@@ -1,13 +1,6 @@
-<div id="lerenix-navbar">
-    <div class="nav-inner">
-        <i class="bi bi-house-fill" onclick="goHome()"></i>
-        <h3>Lernix</h3>
-        <i class="bi bi-person-circle" onclick="goProfile()"></i>
-    </div>
-</div>
-
 <style>
-#lerenix-navbar {
+/* CSS: Din befintliga styling, men utan ID:t som nu används av parent-div:en */
+.lerenix-navbar-content {
     width: 100%;
     background: #4A5CFF;
     padding: 14px 0;
@@ -32,14 +25,15 @@
 .nav-inner i {
     font-size: 26px;
     cursor: pointer;
+    /* Lägg till lite separation så att de inte klickas fel */
+    padding: 0 5px; 
 }
 </style>
 
-<script>
-function goHome() {
-    window.location.href = "dashboard.html";
-}
-function goProfile() {
-    window.location.href = "profile.html";
-}
-</script>
+<div class="lerenix-navbar-content">
+    <div class="nav-inner">
+        <i class="bi bi-house-fill" onclick="window.location.href = 'dashboard.html'"></i> 
+        <h3>Lernix</h3>
+        <i class="bi bi-person-circle" onclick="window.location.href = 'profile.html'"></i>
+    </div>
+</div>

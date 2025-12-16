@@ -649,6 +649,40 @@
             </section>
         </main>
     </div>
+
+    <div id="addExerciseModal" class="modal add-quiz-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h4>➕ Create New Exercise/Question</h4>
+            <span class="close-btn" onclick="closeModal('addExerciseModal')">&times;</span>
+        </div>
+        
+        <div class="modal-body">
+            <form id="createExerciseForm">
+                <label for="exercise-type">Exercise Type</label>
+                <select id="exercise-type" name="type" required style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #ccc;">
+                    <option value="mcq">Multiple-choice Question (MCQ)</option>
+                    <option value="tf">True/False</option>
+                    <option value="text">Fill-in-the-Blank</option>
+                </select>
+
+                <div id="exercise-details">
+                    <label for="exercise-question">Question</label>
+                    <input type="text" id="exercise-question" name="question" placeholder="e.g. What is photosynthesis?" required>
+
+                    <label>Correct Answer (MCQ)</label>
+                    <input type="text" name="correct_answer" placeholder="e.g. A" required>
+                    
+                    <label>Option A</label>
+                    <input type="text" name="option_a" placeholder="Option A text">
+
+                    </div>
+                
+                <button type="submit" class="enter-btn">Save Exercise</button>
+            </form>
+        </div>
+    </div>
+</div>
             
 <div id="addQuizModal" class="modal add-quiz-modal">
     <div class="modal-content">
@@ -715,7 +749,7 @@
     <script>
 
         let editingMaterialId = null;
-
+        
         function openModal(modalId) {
             document.getElementById(modalId).style.display = "block";
         }
@@ -833,39 +867,6 @@ function openModal(modalId) {
     }
     // ... (resten av logiken för andra modaler)
 }
-
-document.getElementById('addMaterialForm').addEventListener('submit', async function(e) {
-    e.preventDefault();
-
-    const formData = new FormData(this);
-    formData.append('class_id', document.getElementById('class-select').value);
-
-    if (editingMaterialId) {
-        formData.append('id', editingMaterialId);
-    }
-
-    const api = editingMaterialId
-        ? '../api/update_material.php'
-        : '../api/add_materials.php';
-
-    const res = await fetch(api, {
-        method: 'POST',
-        body: formData
-    });
-
-    const result = await res.json();
-
-    if (result.status === 'success') {
-        alert('Saved!');
-        editingMaterialId = null;
-        this.reset();
-        closeModal('addMaterialModal');
-        loadMaterials();
-    } else {
-        alert('Error saving material');
-    }
-});
-
 
         async function loadStudents(classId) {
     const res = await fetch(`./api/get_students_by_class.php?class_id=${classId}`);
@@ -1009,38 +1010,15 @@ async function loadMaterials() {
     materials.forEach(m => {
         const div = document.createElement('div');
         div.className = 'list-item';
-div.innerHTML = `
-    <span class="item-title" style="cursor:pointer"
-          onclick="openMaterial(${m.id})">
-        📘 ${m.title}
-    </span>
-    <div class="item-actions">
-        <button onclick="editMaterial(${m.id})">Edit</button>
-        <button class="remove-btn" onclick="deleteMaterial(${m.id})">Remove</button>
-    </div>
-`;
-
-
+        div.innerHTML = `
+            <span class="item-title">📘 ${m.title}</span>
+            <div class="item-actions">
+                <button class="remove-btn" onclick="deleteMaterial(${m.id})">Remove</button>
+            </div>
+        `;
         list.appendChild(div);
     });
 }
-function openMaterial(id) {
-    window.location.href = `view_material.html?id=${id}`;
-}
-
-
-async function editMaterial(id) {
-    const res = await fetch(`../api/get_material.php?id=${id}`);
-    const m = await res.json();
-
-    editingMaterialId = id;
-
-    document.getElementById('material-title').value = m.title;
-    document.getElementById('material-content').value = m.content;
-
-    openModal('addMaterialModal');
-}
-
 
 async function deleteMaterial(id) {
     if (!confirm('Remove this material?')) return;

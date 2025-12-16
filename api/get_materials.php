@@ -2,13 +2,32 @@
 session_start();
 header("Content-Type: application/json");
 
+if (!isset($_SESSION['user_id'])) {
+    echo json_encode(["status" => "not_logged_in"]);
+    exit;
+}
+
 require_once "db.php";
 
-$id = intval($_GET["id"] ?? 0);
+// 🔥 RÄTT TABELLNAMN: materials
+$sql = "SELECT id, title, content FROM materials ORDER BY id DESC";
+$result = $conn->query($sql);
 
-$stmt = $conn->prepare("SELECT id, title, content FROM materials WHERE id = ?");
-$stmt->bind_param("i", $id);
-$stmt->execute();
+if (!$result) {
+    echo json_encode([
+        "status" => "error",
+        "message" => $conn->error
+    ]);
+    exit;
+}
 
-$result = $stmt->get_result();
-echo json_encode($result->fetch_assoc());
+$materials = [];
+
+while ($row = $result->fetch_assoc()) {
+    $materials[] = $row;
+}
+
+echo json_encode([
+    "status" => "success",
+    "materials" => $materials
+]);
