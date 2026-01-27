@@ -21,16 +21,18 @@ $type = $data['type'];
 $correct_answer = $data['correct_answer'];
 $class_id = $data['class_id'];
 
-// JSON-struktur för alternativ (options_json)
+// Collect options if exercise type is MCQ
 $options = [];
 if ($type === 'mcq') {
-    // Samla in A, B, C, D (hoppa över tomma)
     if (!empty($data['option_a'])) $options['A'] = $data['option_a'];
     if (!empty($data['option_b'])) $options['B'] = $data['option_b'];
     if (!empty($data['option_c'])) $options['C'] = $data['option_c'];
     if (!empty($data['option_d'])) $options['D'] = $data['option_d'];
 }
-$options_json = json_encode($options);
+
+// Convert options to JSON if they exist
+$options_json = !empty($options) ? json_encode($options) : null; // Null if no options
+
 
 try {
     // --- Databaslagring (Simulerad) ---

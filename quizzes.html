@@ -399,7 +399,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1 id="exerciseTitle">Laddar...</h1>
+            <h1 id="exerciseTitle">Quizzes</h1>
             <div class="progress-info">
                 <span class="progress-text" id="progressText">Fråga 0/0</span>
                 <div class="progress-bar-container">
@@ -410,8 +410,10 @@
         
         <div id="loadingState" class="loading">
             <div class="spinner"></div>
-            <p>Laddar övning...</p>
+            <p>Laddar...</p>
         </div>
+
+        <div id="quizList" style="display:none;"></div>
         
         <div id="quizContainer" style="display: none;">
             <div class="quiz-card" id="questionCard">
@@ -432,67 +434,145 @@
                 <p class="result-message" id="resultMessage">Du klarade övningen!</p>
                 <div class="xp-earned" id="xpEarned">+10 XP</div>
                 <div class="actions" style="justify-content: center;">
-                    <button class="btn btn-primary" onclick="window.location.href='student_dashboard.html'">Tillbaka till Dashboard</button>
+                    <button class="btn btn-primary" onclick="window.location.href='dashboard.html'">Tillbaka till Dashboard</button>
                 </div>
             </div>
         </div>
     </div>
 
     <script>
-        let exercise = null;
+        let quiz = null;
         let currentQuestionIndex = 0;
-        let answers = {};
+        let answers = [];
         let matchingSelection = { left: null, right: null };
-        let matches = [];
 
-        async function loadExercise() {
+        async function loadQuizzesOrQuiz() {
             const urlParams = new URLSearchParams(window.location.search);
-            const exerciseId = urlParams.get('id');
-            
-            if (!exerciseId) {
-                alert('Ingen övning vald');
-                window.location.href = 'student_dashboard.html';
-                return;
-            }
-            
+            const quizId = urlParams.get('id');
+
             try {
-                const response = await fetch(`/api/get_exercise.php?id=${exerciseId}`);
-                exercise = await response.json();
-                
-                if (exercise.error) {
-                    alert(exercise.error);
-                    window.location.href = 'student_dashboard.html';
+                if (!quizId) {
+                    await renderQuizList();
                     return;
                 }
-                
-                document.getElementById('exerciseTitle').textContent = exercise.title;
+
+                // IMPORTANT: use relative path so it works under /Lernix (not /api at server root)
+                const response = await fetch(`api/get_quiz.php?id=${encodeURIComponent(quizId)}`, { credentials: "include" });
+                const raw = await response.text();
+                let data = null;
+                try {
+                    data = JSON.parse(raw);
+                } catch {
+                    throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+                }
+
+                if (data.status !== "success" || !data.quiz) {
+                    alert(data.message || "Kunde inte ladda quiz.");
+                    window.location.href = "dashboard.html";
+                    return;
+                }
+
+                quiz = data.quiz;
+
+                if (quiz.locked) {
+                    alert("Du har redan gjort detta quiz. Det är låst.");
+                    window.location.href = "dashboard.html";
+                    return;
+                }
+
+                document.getElementById('exerciseTitle').textContent = quiz.title;
                 document.getElementById('loadingState').style.display = 'none';
                 document.getElementById('quizContainer').style.display = 'block';
-                
-                if (exercise.questions && exercise.questions.length > 0) {
+
+                if (quiz.questions && quiz.questions.length > 0) {
                     renderQuestion();
                 } else {
-                    document.getElementById('questionCard').innerHTML = '<p>Denna övning har inga frågor ännu.</p>';
+                    document.getElementById('questionCard').innerHTML = '<p>Detta quiz har inga frågor ännu.</p>';
                 }
             } catch (error) {
-                console.error('Error loading exercise:', error);
-                alert('Kunde inte ladda övningen');
-                window.location.href = 'student_dashboard.html';
+                console.error('Error loading quiz/quizzes:', error);
+                document.getElementById('loadingState').style.display = 'none';
+                const listEl = document.getElementById("quizList");
+                listEl.style.display = "block";
+                listEl.innerHTML = `<div class="quiz-card"><p style="color:#dc3545;">${String(error.message || 'Kunde inte ladda.').replace(/</g,'&lt;')}</p></div>`;
             }
         }
 
+        async function renderQuizList() {
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('quizContainer').style.display = 'none';
+            document.getElementById('quizList').style.display = 'none';
+
+            // List view header: show completion instead of question progress
+            document.getElementById('exerciseTitle').textContent = "Quizzes";
+            document.getElementById('progressText').textContent = "Quizzes complete 0/0";
+            document.getElementById('progressBar').style.width = "0%";
+
+            const res = await fetch("api/get_quizzes.php", { credentials: "include" });
+            const raw = await res.text();
+            let data = null;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+            }
+
+            if (data.status !== "success") {
+                document.getElementById('loadingState').style.display = 'none';
+                const listEl = document.getElementById("quizList");
+                listEl.style.display = "block";
+                if (data.status === "not_logged_in") {
+                    listEl.innerHTML = `<div class="quiz-card"><p>Du är inte inloggad. Logga in igen.</p></div>`;
+                } else {
+                    listEl.innerHTML = `<div class="quiz-card"><p style="color:#dc3545;">${(data.message || "Kunde inte ladda quizzes.").replace(/</g,'&lt;')}</p></div>`;
+                }
+                return;
+            }
+
+            const listEl = document.getElementById("quizList");
+            listEl.innerHTML = "";
+            listEl.style.display = "block";
+            document.getElementById('loadingState').style.display = 'none';
+
+            const done = Number(data.completed_count ?? 0);
+            const total = Number(data.total_count ?? (data.quizzes ? data.quizzes.length : 0));
+            document.getElementById('progressText').textContent = `Quizzes complete ${done}/${total}`;
+            document.getElementById('progressBar').style.width = total > 0 ? `${Math.round((done / total) * 100)}%` : "0%";
+
+            if (!data.quizzes || data.quizzes.length === 0) {
+                listEl.innerHTML = `<div class="quiz-card"><p>Inga quizzes än.</p></div>`;
+                return;
+            }
+
+            data.quizzes.forEach((q) => {
+                const card = document.createElement("div");
+                card.className = "quiz-card";
+                card.style.cursor = "pointer";
+                card.onclick = () => window.location.href = `quizzes.html?id=${encodeURIComponent(q.id)}`;
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; gap:12px; align-items:baseline;">
+                        <h2 style="margin:0;">${q.title}</h2>
+                        <span class="question-type">Quiz</span>
+                    </div>
+                    <p style="margin-top:10px; color:#666;">${q.description || ""}</p>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
         function renderQuestion() {
-            if (!exercise.questions || exercise.questions.length === 0) return;
+            if (!quiz?.questions || quiz.questions.length === 0) return;
             
-            const question = exercise.questions[currentQuestionIndex];
-            const total = exercise.questions.length;
+            const question = quiz.questions[currentQuestionIndex];
+            const total = quiz.questions.length;
             
             document.getElementById('progressText').textContent = `Fråga ${currentQuestionIndex + 1}/${total}`;
             document.getElementById('progressBar').style.width = `${((currentQuestionIndex + 1) / total) * 100}%`;
             
             const typeLabels = {
-                'multiple_choice': 'Flerval',
-                'true_false': 'Sant/Falskt',
+                'mcq': 'Flerval',
+                'tf': 'Sant/Falskt',
+                'text': 'Kort svar',
                 'ordering': 'Sortering',
                 'matching': 'Para ihop'
             };
@@ -500,17 +580,19 @@
             let html = `
                 <div class="question-header">
                     <span class="question-number">Fråga ${currentQuestionIndex + 1}</span>
-                    <span class="question-type">${typeLabels[exercise.exercise_type] || 'Övning'}</span>
+                    <span class="question-type">${typeLabels[question.type] || 'Quiz'}</span>
                 </div>
                 <h2 class="question-text">${question.question_text}</h2>
             `;
             
-            if (exercise.exercise_type === 'multiple_choice' || exercise.exercise_type === 'true_false') {
+            if (question.type === 'mcq' || question.type === 'tf') {
                 html += renderMultipleChoice(question);
-            } else if (exercise.exercise_type === 'ordering') {
+            } else if (question.type === 'ordering') {
                 html += renderOrdering(question);
-            } else if (exercise.exercise_type === 'matching') {
+            } else if (question.type === 'matching') {
                 html += renderMatching(question);
+            } else if (question.type === 'text') {
+                html += renderText(question);
             }
             
             document.getElementById('questionCard').innerHTML = html;
@@ -519,38 +601,61 @@
             document.getElementById('nextBtn').style.display = currentQuestionIndex < total - 1 ? 'block' : 'none';
             document.getElementById('submitBtn').style.display = currentQuestionIndex === total - 1 ? 'block' : 'none';
             
-            if (exercise.exercise_type === 'ordering') {
+            if (question.type === 'ordering') {
                 initDragAndDrop();
             }
         }
 
         function renderMultipleChoice(question) {
-            const savedAnswer = answers[question.id];
+            const savedAnswer = answers[currentQuestionIndex];
             let html = '<ul class="options-list">';
-            
-            question.options.forEach((opt, index) => {
-                const isSelected = savedAnswer === index;
-                html += `
-                    <li class="option-item ${isSelected ? 'selected' : ''}" onclick="selectOption(${question.id}, ${index})">
-                        <div class="option-radio"></div>
-                        <span>${opt.text}</span>
-                    </li>
-                `;
-            });
+
+            if (question.type === "tf") {
+                const opts = [
+                    { key: "true", text: "Sant" },
+                    { key: "false", text: "Falskt" }
+                ];
+                opts.forEach((opt) => {
+                    const isSelected = savedAnswer === opt.key;
+                    html += `
+                        <li class="option-item ${isSelected ? 'selected' : ''}" onclick="selectOption('${opt.key}')">
+                            <div class="option-radio"></div>
+                            <span>${opt.text}</span>
+                        </li>
+                    `;
+                });
+            } else {
+                question.options.forEach((opt) => {
+                    const isSelected = savedAnswer === opt.key;
+                    html += `
+                        <li class="option-item ${isSelected ? 'selected' : ''}" onclick="selectOption('${opt.key}')">
+                            <div class="option-radio"></div>
+                            <span>${opt.text}</span>
+                        </li>
+                    `;
+                });
+            }
             
             html += '</ul>';
             return html;
         }
 
+        function renderText(question) {
+            const saved = answers[currentQuestionIndex] || "";
+            return `
+                <input id="textAnswer" type="text" value="${String(saved).replace(/"/g, "&quot;")}" placeholder="Skriv ditt svar..." class="fill-box" oninput="answers[${currentQuestionIndex}] = this.value">
+            `;
+        }
+
         function renderOrdering(question) {
             let items = [...(question.options || [])];
-            const savedOrder = answers[question.id];
+            const savedOrder = answers[currentQuestionIndex];
             
             if (savedOrder) {
                 items = savedOrder;
             } else {
                 items = shuffleArray(items);
-                answers[question.id] = items;
+                answers[currentQuestionIndex] = items;
             }
             
             let html = '<div class="ordering-container" id="orderingContainer">';
@@ -572,11 +677,11 @@
         function renderMatching(question) {
             const pairs = question.options || [];
             
-            if (!answers[question.id]) {
-                answers[question.id] = { matches: [], leftItems: shuffleArray([...pairs]), rightItems: shuffleArray([...pairs]) };
+            if (!answers[currentQuestionIndex]) {
+                answers[currentQuestionIndex] = { matches: [], leftItems: shuffleArray([...pairs]), rightItems: shuffleArray([...pairs]) };
             }
             
-            const data = answers[question.id];
+            const data = answers[currentQuestionIndex];
             
             let html = '<div class="matching-container">';
             
@@ -616,14 +721,14 @@
             return html;
         }
 
-        function selectOption(questionId, optionIndex) {
-            answers[questionId] = optionIndex;
+        function selectOption(optionKey) {
+            answers[currentQuestionIndex] = optionKey;
             renderQuestion();
         }
 
         function selectMatchItem(side, index) {
-            const question = exercise.questions[currentQuestionIndex];
-            const data = answers[question.id];
+            const question = quiz.questions[currentQuestionIndex];
+            const data = answers[currentQuestionIndex];
             
             const leftMatched = data.matches.find(m => m.leftIndex === index);
             const rightMatched = data.matches.find(m => m.rightIndex === index);
@@ -697,7 +802,7 @@
         }
 
         function updateOrderAnswers() {
-            const question = exercise.questions[currentQuestionIndex];
+            const question = quiz.questions[currentQuestionIndex];
             const container = document.getElementById('orderingContainer');
             const items = container.querySelectorAll('.ordering-item');
             
@@ -710,7 +815,7 @@
                 }
             });
             
-            answers[question.id] = newOrder;
+            answers[currentQuestionIndex] = newOrder;
         }
 
         function shuffleArray(array) {
@@ -731,7 +836,7 @@
         }
 
         function nextQuestion() {
-            if (currentQuestionIndex < exercise.questions.length - 1) {
+            if (currentQuestionIndex < quiz.questions.length - 1) {
                 currentQuestionIndex++;
                 matchingSelection = { left: null, right: null };
                 renderQuestion();
@@ -739,80 +844,54 @@
         }
 
         async function submitQuiz() {
-            let correctCount = 0;
-            const totalQuestions = exercise.questions.length;
-            
-            exercise.questions.forEach(q => {
-                if (exercise.exercise_type === 'multiple_choice' || exercise.exercise_type === 'true_false') {
-                    const selectedIndex = answers[q.id];
-                    if (selectedIndex !== undefined && q.options[selectedIndex] && q.options[selectedIndex].isCorrect) {
-                        correctCount++;
-                    }
-                } else if (exercise.exercise_type === 'ordering') {
-                    const userOrder = answers[q.id];
-                    if (userOrder) {
-                        let allCorrect = true;
-                        userOrder.forEach((item, index) => {
-                            if (parseInt(item.position) !== index + 1) {
-                                allCorrect = false;
-                            }
-                        });
-                        if (allCorrect) correctCount++;
-                    }
-                } else if (exercise.exercise_type === 'matching') {
-                    const data = answers[q.id];
-                    if (data && data.matches) {
-                        let matchCorrect = 0;
-                        data.matches.forEach(match => {
-                            const leftItem = data.leftItems[match.leftIndex];
-                            const rightItem = data.rightItems[match.rightIndex];
-                            if (leftItem.left === rightItem.left) {
-                                matchCorrect++;
-                            }
-                        });
-                        if (matchCorrect === q.options.length) correctCount++;
-                    }
-                }
-            });
-            
-            let score = Math.round((correctCount / totalQuestions) * 100);
-            let passed = score >= 70;
-            let xpEarned = passed ? parseInt(exercise.xp_reward) : Math.floor(parseInt(exercise.xp_reward) * 0.3);
-            
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.textContent = "Skickar...";
+
             try {
-                const response = await fetch('/api/submit_attempt.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                const res = await fetch("api/submit_quiz.php", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        exercise_id: exercise.id,
-                        answers: answers
+                        quiz_id: quiz.id,
+                        answers
                     })
                 });
-                
-                const result = await response.json();
-                if (result.score !== undefined) {
-                    score = result.score;
-                    passed = result.passed;
-                    xpEarned = result.xp_earned;
+
+                const raw = await res.text();
+                let data = null;
+                try {
+                    data = JSON.parse(raw);
+                } catch {
+                    throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
                 }
-            } catch (error) {
-                console.error('Error submitting attempt:', error);
+
+                if (data.status === "locked") {
+                    alert(data.message || "Detta quiz är redan gjort och är låst.");
+                    window.location.href = "dashboard.html";
+                    return;
+                }
+
+                if (data.status !== "success") {
+                    alert(data.message || "Kunde inte skicka in quiz.");
+                    btn.disabled = false;
+                    btn.textContent = "Skicka in";
+                    return;
+                }
+
+                // Requirement: 10 XP per correct question, and quiz locks after completion.
+                alert(`Klart! Du fick +${data.xp_gained || 0} XP. (${data.correct}/${data.total} rätt)`);
+                window.location.href = "dashboard.html?from=quiz&t=" + Date.now();
+            } catch (e) {
+                console.error(e);
+                alert(String(e.message || e));
+                btn.disabled = false;
+                btn.textContent = "Skicka in";
             }
-            
-            document.getElementById('quizContainer').style.display = 'none';
-            document.getElementById('resultContainer').style.display = 'block';
-            
-            document.getElementById('resultIcon').textContent = passed ? '🎉' : '😔';
-            document.getElementById('resultTitle').textContent = passed ? 'Bra jobbat!' : 'Försök igen!';
-            document.getElementById('resultScore').textContent = score + '%';
-            document.getElementById('resultScore').className = 'result-score ' + (passed ? 'pass' : 'fail');
-            document.getElementById('resultMessage').textContent = passed 
-                ? 'Du klarade övningen! Minst 70% krävs för att klara.' 
-                : 'Tyvärr nådde du inte 70%. Försök igen!';
-            document.getElementById('xpEarned').textContent = '+' + xpEarned + ' XP';
         }
 
-        document.addEventListener('DOMContentLoaded', loadExercise);
+        document.addEventListener('DOMContentLoaded', loadQuizzesOrQuiz);
     </script>
 </body>
 </html>

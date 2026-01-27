@@ -39,6 +39,9 @@ if (!password_verify($password, $hash)) {
     exit;
 }
 
+// Normalize role casing so API checks are consistent
+$role = strtolower(trim((string)$role));
+
 // ✅ LOGIN OK → SESSION
 $_SESSION['user_id'] = $id;
 $_SESSION['username'] = $uname;

@@ -325,7 +325,8 @@
 
         .question-answer-form input, 
         .modal-body form input,
-        .modal-body form textarea {
+        .modal-body form textarea,
+        .modal-body form select {
             width: 100%;
             padding: 8px;
             margin-bottom: 8px;
@@ -459,6 +460,40 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+        /* --- New Styles for dynamic quiz questions --- */
+        .quiz-question-block {
+            border: 1px solid #e9e9e9;
+            background: #fafbff;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .quiz-question-block .qq-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .quiz-question-block textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .quiz-question-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .quiz-question-grid {
+                grid-template-columns: 1fr;
+            }
+        }
         
         .item-list {
             margin-top: 10px;
@@ -614,16 +649,17 @@
                 <div class="admin-buttons">
                     <button class="add-material-btn" onclick="openModal('addMaterialModal')">📘 Add Material</button>
                     <button class="add-quiz-btn" onclick="openModal('addQuizModal')">📝 Add Quiz</button>
-                    <button class="add-exercise-btn" onclick="openModal('addExerciseModal')">➕ Add Exercise</button>
                 </div>
             </section>
             <section class="overview-panel">
                 <h3>Overview</h3>
                 <div class="class-summary">
                     <p><strong>Class summary</strong></p>
-                    <p>Total Quizzes: <span>14</span></p>
-                    <p>Average XP/Student: <span>83</span></p>
-                    <p>Average Class Score: <span class="score-value">75%</span></p>
+                    <p>Total Quizzes: <span id="summaryTotalQuizzes">—</span></p>
+                    <p>Students: <span id="summaryStudentCount">—</span></p>
+                    <p>Average XP/Student: <span id="summaryAvgXp">—</span></p>
+                    <p>Average Level/Student: <span id="summaryAvgLevel">—</span></p>
+                    <p>Average Quiz Score: <span id="summaryAvgQuizScore" class="score-value">—</span></p>
                 </div>
                 <div class="class-settings">
                     <button class="manage-students-btn" onclick="openModal('manageStudentsModal')">
@@ -638,8 +674,8 @@
                     <thead>
                         <tr>
                             <th>Student Name</th>
-                            <th>Avg Score (%)</th>
-                            <th>Date</th>
+                            <th>XP</th>
+                            <th>Level</th>
                         </tr>
                     </thead>
                     <tbody id="studentTableBody">
@@ -651,96 +687,6 @@
         </main>
     </div>
 
-    <div id="addExerciseModal" class="modal add-quiz-modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h4>➕ Create New Exercise/Question</h4>
-            <span class="close-btn" onclick="closeModal('addExerciseModal')">&times;</span>
-        </div>
-        
-        <div class="modal-body">
-<!-- HTML Form -->
-<form id="createExerciseForm">
-    <label for="exercise-type">Exercise Type</label>
-    <select id="exercise-type" name="type" required style="width: 100%; padding: 10px; margin-bottom: 15px; border-radius: 4px; border: 1px solid #ccc;">
-        <option value="mcq">Flervalsfrågor (MCQ)</option>
-        <option value="ordering">Sorteringsövning</option>
-        <option value="pairing">Para ihop begrepp</option>
-        <option value="tf">Sant/Falskt</option>
-        <option value="text">Drag-and-drop</option>
-    </select>
-
-    <!-- MCQ Fields (Multiple-choice) -->
-    <div id="mcq-fields" class="exercise-fields">
-        <label for="exercise-question">Question</label>
-        <input type="text" id="exercise-question" name="question" placeholder="e.g. What is photosynthesis?" required>
-
-        <label>Correct Answer (MCQ)</label>
-        <input type="text" name="correct_answer" placeholder="e.g. A" required>
-        
-        <label>Option A</label>
-        <input type="text" name="option_a" placeholder="Option A text">
-
-        <label>Option B</label>
-        <input type="text" name="option_b" placeholder="Option B text">
-    </div>
-
-    <!-- Ordering Fields (Sorteringsövning) -->
-    <div id="ordering-fields" class="exercise-fields" style="display:none;">
-        <label for="exercise-question">Question</label>
-        <input type="text" id="exercise-question" name="question" placeholder="e.g. Order the steps of photosynthesis" required>
-
-        <label>Correct Answer (Ordering)</label>
-        <input type="text" name="correct_answer" placeholder="Correct order" required>
-        
-        <label>Option A</label>
-        <input type="text" name="option_a" placeholder="Option A text">
-
-        <label>Option B</label>
-        <input type="text" name="option_b" placeholder="Option B text">
-    </div>
-
-    <!-- Pairing Fields (Para ihop begrepp) -->
-    <div id="pairing-fields" class="exercise-fields" style="display:none;">
-        <label for="exercise-question">Question</label>
-        <input type="text" id="exercise-question" name="question" placeholder="e.g. Match the terms" required>
-
-        <label>Correct Answer (Pairing)</label>
-        <input type="text" name="correct_answer" placeholder="Correct pairing" required>
-        
-        <label>Option A</label>
-        <input type="text" name="option_a" placeholder="Option A text">
-
-        <label>Option B</label>
-        <input type="text" name="option_b" placeholder="Option B text">
-    </div>
-
-    <!-- True/False Fields -->
-    <div id="tf-fields" class="exercise-fields" style="display:none;">
-        <label for="exercise-question">Question</label>
-        <input type="text" id="exercise-question" name="question" placeholder="e.g. Is the sky blue?" required>
-
-        <label>Correct Answer (True/False)</label>
-        <select name="correct_answer" required>
-            <option value="true">True</option>
-            <option value="false">False</option>
-        </select>
-    </div>
-
-    <!-- Drag-and-Drop Fields -->
-    <div id="text-fields" class="exercise-fields" style="display:none;">
-        <label for="exercise-question">Question</label>
-        <input type="text" id="exercise-question" name="question" placeholder="e.g. Drag and drop to complete" required>
-
-        <label>Correct Answer (Drag-and-drop)</label>
-        <input type="text" name="correct_answer" placeholder="e.g. Photosynthesis" required>
-    </div>
-
-    <button type="submit">Save Exercise</button>
-</form>
-
-
-            
 <div id="addQuizModal" class="modal add-quiz-modal">
     <div class="modal-content">
         <div class="modal-header">
@@ -752,14 +698,39 @@
             <form id="createQuizForm">
                 <label for="quiz-title-input">Quiz Title</label>
                 <input type="text" id="quiz-title-input" name="quiz_title" placeholder="e.g. Photosynthesis Basics" required>
-                
-                <hr style="margin: 20px 0;">
 
-                <h5>Select Exercises/Questions</h5>
-                <div class="question-selection-list" id="questionSelectionList">
-                    </div>
+                <label for="quiz-description-input">Description (optional)</label>
+                <textarea id="quiz-description-input" name="quiz_description" rows="3" placeholder="Short description..."></textarea>
 
-                <button type="submit" class="enter-btn">Create Quiz</button>
+                <hr style="margin: 16px 0;">
+
+                <label for="quiz-question-count">Number of questions</label>
+                <select id="quiz-question-count" name="question_count" required>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5" selected>5</option>
+                    <option value="6">6</option>
+                    <option value="7">7</option>
+                    <option value="8">8</option>
+                    <option value="9">9</option>
+                    <option value="10">10</option>
+                    <option value="11">11</option>
+                    <option value="12">12</option>
+                    <option value="13">13</option>
+                    <option value="14">14</option>
+                    <option value="15">15</option>
+                    <option value="16">16</option>
+                    <option value="17">17</option>
+                    <option value="18">18</option>
+                    <option value="19">19</option>
+                    <option value="20">20</option>
+                </select>
+
+                <div id="quiz-questions-container" style="margin-top: 12px;"></div>
+
+                <button type="submit" class="enter-btn" style="margin-top: 20px;">Create Quiz</button>
             </form>
         </div>
     </div>
@@ -803,281 +774,788 @@
         </div>
     </div>
 
-    <div id="addExerciseModal" class="modal add-quiz-modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h4>➕ Create New Exercise/Question</h4>
-            <span class="close-btn" onclick="closeModal('addExerciseModal')">&times;</span>
-        </div>
-        <div class="modal-body">
-            <form id="createExerciseForm">
-                <label for="exercise-title">Title</label>
-                <input type="text" id="exercise-title" name="title" required>
-
-                <label for="exercise-content">Content</label>
-                <textarea id="exercise-content" name="content" required></textarea>
-
-                <label for="exercise-type">Exercise Type</label>
-                <select id="exercise-type" name="type" required>
-                    <option value="mcq">Multiple-choice</option>
-                    <option value="tf">True/False</option>
-                    <option value="text">Fill-in-the-Blank</option>
-                </select>
-
-                <label for="correct-answer">Correct Answer</label>
-                <input type="text" id="correct-answer" name="correct_answer" required>
-
-                <button type="submit">Save Exercise</button>
-            </form>
-        </div>
-    </div>
-</div>
 
 
 <script>
     let editingMaterialId = null;
 
+    async function ensureTeacherClassesLoaded() {
+        const select = document.getElementById("class-select");
+        if (!select) return false;
+
+        // Already loaded and has options
+        if (select.dataset.loaded === "1" && select.options.length > 0) return true;
+
+        // Make it visible that something is happening (avoid empty dropdown)
+        if (select.options.length === 0) {
+            select.innerHTML = `<option value="">Loading classes...</option>`;
+        }
+
+        await loadTeacherClasses();
+        return select.options.length > 0 && select.value !== "";
+    }
+
     // Open and close modal
-    function openModal(modalId) {
-        document.getElementById(modalId).style.display = "block";
+    async function openModal(modalId) {
+        const el = document.getElementById(modalId);
+        if (!el) return;
+        el.style.display = "block";
+
+        if (modalId === "addQuizModal") {
+            // If classes haven't loaded yet, load them first
+            const ok = await ensureTeacherClassesLoaded();
+            if (!ok) return;
+            resetQuizModalForCreate();
+            initQuizModal();
+        }
+
+        if (modalId === "manageStudentsModal") {
+            const classId = document.getElementById("class-select")?.value;
+            if (!classId) {
+                alert("Please select a class first.");
+                return;
+            }
+            await loadManageStudents(classId);
+        }
     }
 
     function closeModal(modalId) {
-        document.getElementById(modalId).style.display = "none";
+        const el = document.getElementById(modalId);
+        if (!el) return;
+        el.style.display = "none";
     }
 
-    // Dynamically show fields based on the exercise type
-    document.getElementById('exercise-type').addEventListener('change', function() {
-        var type = this.value;
+    function escapeHtml(str) {
+        return String(str ?? "").replace(/[&<>"']/g, (ch) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            "\"": "&quot;",
+            "'": "&#39;"
+        }[ch]));
+    }
 
-        // Hide all exercise fields
-        document.querySelectorAll('.exercise-fields').forEach(function(field) {
-            field.style.display = 'none';
-        });
+    function makeItemRow(labelText, placeholder, value = "") {
+        return `
+            <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+                <input class="qq-item-text" type="text" placeholder="${escapeHtml(placeholder)}" value="${escapeHtml(value)}" style="flex: 1;">
+                <button type="button" class="remove-btn qq-remove-item" style="padding: 6px 10px;">Remove</button>
+            </div>
+        `;
+    }
 
-        // Show the relevant fields based on the selected type
-        if (type === 'mcq') {
-            document.getElementById('mcq-fields').style.display = 'block';
-        } else if (type === 'tf') {
-            document.getElementById('tf-fields').style.display = 'block';
-        } else if (type === 'text') {
-            document.getElementById('text-fields').style.display = 'block';
-        }
-    });
+    function makePairRow(leftVal = "", rightVal = "") {
+        return `
+            <div style="display:grid; grid-template-columns: 1fr 1fr auto; gap:8px; align-items:center; margin-bottom:8px;">
+                <input class="qq-pair-left" type="text" placeholder="Left" value="${escapeHtml(leftVal)}">
+                <input class="qq-pair-right" type="text" placeholder="Right" value="${escapeHtml(rightVal)}">
+                <button type="button" class="remove-btn qq-remove-pair" style="padding: 6px 10px;">Remove</button>
+            </div>
+        `;
+    }
 
-    // Trigger the change event on page load to initialize the correct fields
-    document.getElementById('exercise-type').dispatchEvent(new Event('change'));
+    function setQuestionType(blockEl, type) {
+        const fields = blockEl.querySelector(".qq-type-fields");
+        if (!fields) return;
 
-    // Handle the exercise form submission
-    document.getElementById('createExerciseForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const title = document.getElementById('exercise-title').value;
-        const content = document.getElementById('exercise-content').value;
-        const type = document.getElementById('exercise-type').value;
-        const correctAnswer = document.getElementById('correct-answer').value;
-
-        const data = {
-            title: title,
-            content: content,
-            type: type,
-            correct_answer: correctAnswer
-        };
-
-        // Send the data to backend
-        const res = await fetch('/Lernix/api/add_exercise.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(data)
-        });
-
-        const result = await res.json();
-        if (result.status === 'success') {
-            alert('Exercise added successfully!');
-            closeModal('addExerciseModal');
-            // Optionally, reload or update the exercise list
-        } else {
-            alert('Failed to add exercise: ' + result.message);
-        }
-    });
-
-    /**
-     * Laddar alla befintliga övningar och fyller i modalen.
-     */
-    async function loadExercisesForQuiz() {
-        const listContainer = document.getElementById('questionSelectionList');
-        listContainer.innerHTML = 'Laddar tillgängliga frågor...';
-
-        // OBS: Du måste skapa denna API-endpoint (t.ex. /api/get_all_exercises.php)
-        const res = await fetch('/Lernix/api/get_exercises.php');
-
-        if (!res.ok) {
-            listContainer.innerHTML = '<p style="color: red;">Kunde inte ladda övningar.</p>';
-            return;
-        }
-
-        const exercises = await res.json();
-
-        if (exercises.length === 0) {
-            listContainer.innerHTML = '<p>Inga övningar tillgängliga. Lägg till en övning först.</p>';
-            return;
-        }
-
-        listContainer.innerHTML = ''; // Rensa "Laddar..."
-
-        exercises.forEach(exercise => {
-            const typeText = EXERCISE_TYPES[exercise.type] || 'Okänd typ';
-
-            const div = document.createElement('div');
-            div.className = 'question-list-item';
-            div.innerHTML = `
-                <span class="question-text">
-                    [${typeText}] ${exercise.question}
-                </span>
-                <input 
-                    type="checkbox" 
-                    class="question-checkbox" 
-                    name="selected_exercises" 
-                    value="${exercise.id}"
-                >
+        if (type === "mcq") {
+            fields.innerHTML = `
+                <label>Correct answer</label>
+                <select class="qq-correct-mcq" required>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="C">C</option>
+                    <option value="D">D</option>
+                </select>
+                <label>Option A</label>
+                <input class="qq-opt" data-opt="A" type="text" placeholder="Option A" required>
+                <label>Option B</label>
+                <input class="qq-opt" data-opt="B" type="text" placeholder="Option B" required>
+                <label>Option C</label>
+                <input class="qq-opt" data-opt="C" type="text" placeholder="Option C" required>
+                <label>Option D</label>
+                <input class="qq-opt" data-opt="D" type="text" placeholder="Option D" required>
             `;
-            listContainer.appendChild(div);
-        });
-    }
-
-    /**
-     * Hanterar formuläret för att skapa en ny Quiz.
-     */
-    document.getElementById('createQuizForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const title = document.getElementById('quiz-title-input').value;
-        const selectedCheckboxes = document.querySelectorAll('#questionSelectionList input[name="selected_exercises"]:checked');
-
-        if (selectedCheckboxes.length === 0) {
-            alert('Välj minst en fråga för att skapa quizet.');
             return;
         }
 
-        const exercise_ids = Array.from(selectedCheckboxes).map(cb => cb.value);
-
-        const data = {
-            title: title,
-            description: "",
-            class_id: document.getElementById("class-select").value
-        };
-
-        // Skicka till backend (du måste skapa denna PHP-fil)
-        const res = await fetch('../api/create_quiz.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(data)
-        });
-
-        const result = await res.json();
-
-        if (result.status === 'success') {
-            alert('Quiz skapades framgångsrikt!');
-            closeModal('addQuizModal');
-            // Lägg till funktion för att ladda om Quiz-listan (om du har en)
-            // loadQuizzes(); 
-        } else {
-            alert('Kunde inte skapa quiz: ' + (result.message || 'Okänt fel'));
+        if (type === "tf") {
+            fields.innerHTML = `
+                <label>Correct answer</label>
+                <select class="qq-correct-tf" required>
+                    <option value="true">True</option>
+                    <option value="false">False</option>
+                </select>
+            `;
+            return;
         }
-    });
 
-    // Uppdatera openModal för att ladda listan vid öppning
-    function openModal(modalId) {
-        document.getElementById(modalId).style.display = "block";
-        if (modalId === 'addQuizModal') {
-            loadExercisesForQuiz();
+        if (type === "ordering") {
+            fields.innerHTML = `
+                <div class="qq-ordering">
+                    <div class="qq-header" style="margin-top:8px;">Ordering items (correct order)</div>
+                    <div class="qq-ordering-items">
+                        ${makeItemRow("Item", "Step 1")}
+                        ${makeItemRow("Item", "Step 2")}
+                        ${makeItemRow("Item", "Step 3")}
+                        ${makeItemRow("Item", "Step 4")}
+                    </div>
+                    <button type="button" class="enter-btn qq-add-item" style="float:none; margin-top:8px;">Add item</button>
+                </div>
+            `;
+            return;
         }
-        // ... (resten av logiken för andra modaler)
+
+        if (type === "matching") {
+            fields.innerHTML = `
+                <div class="qq-matching">
+                    <div class="qq-header" style="margin-top:8px;">Matching pairs (drag & drop / match)</div>
+                    <div class="qq-pairs">
+                        ${makePairRow()}
+                        ${makePairRow()}
+                        ${makePairRow()}
+                    </div>
+                    <button type="button" class="enter-btn qq-add-pair" style="float:none; margin-top:8px;">Add pair</button>
+                </div>
+            `;
+            return;
+        }
+
+        // text (default)
+        fields.innerHTML = `
+            <label>Answer</label>
+            <input class="qq-answer-text" type="text" placeholder="Correct answer..." required>
+        `;
+    }
+
+    function renderQuizQuestions(count) {
+        const container = document.getElementById("quiz-questions-container");
+        if (!container) return;
+
+        const safeCount = Math.max(1, Math.min(20, parseInt(count || "1", 10) || 1));
+        container.innerHTML = "";
+
+        for (let i = 1; i <= safeCount; i++) {
+            const block = document.createElement("div");
+            block.className = "quiz-question-block";
+            block.dataset.index = String(i);
+            block.innerHTML = `
+                <div class="qq-header">
+                    <div>Question ${i}</div>
+                </div>
+
+                <label>Question</label>
+                <textarea class="qq-question" placeholder="Write the question..." required></textarea>
+
+                <div class="quiz-question-grid">
+                    <div>
+                        <label>Question type</label>
+                        <select class="qq-type" required>
+                            <option value="mcq">Multiple choice (MCQ)</option>
+                            <option value="tf">True / False</option>
+                            <option value="text" selected>Short answer</option>
+                            <option value="ordering">Ordering (drag & drop)</option>
+                            <option value="matching">Matching (drag & drop)</option>
+                        </select>
+                    </div>
+                    <div class="qq-type-fields"></div>
+                </div>
+            `;
+            container.appendChild(block);
+
+            setQuestionType(block, "text");
+
+            block.querySelector(".qq-type").addEventListener("change", (e) => {
+                setQuestionType(block, e.target.value);
+            });
+
+            block.addEventListener("click", (e) => {
+                if (e.target.classList.contains("qq-add-item")) {
+                    const itemsWrap = block.querySelector(".qq-ordering-items");
+                    if (itemsWrap) itemsWrap.insertAdjacentHTML("beforeend", makeItemRow("Item", "Another step"));
+                }
+                if (e.target.classList.contains("qq-remove-item")) {
+                    e.target.closest("div")?.remove();
+                }
+                if (e.target.classList.contains("qq-add-pair")) {
+                    const pairsWrap = block.querySelector(".qq-pairs");
+                    if (pairsWrap) pairsWrap.insertAdjacentHTML("beforeend", makePairRow());
+                }
+                if (e.target.classList.contains("qq-remove-pair")) {
+                    e.target.closest("div")?.remove();
+                }
+            });
+        }
+    }
+
+    function initQuizModal() {
+        const form = document.getElementById("createQuizForm");
+        const countSelect = document.getElementById("quiz-question-count");
+        if (!form || !countSelect) return;
+
+        if (!countSelect.dataset.bound) {
+            countSelect.addEventListener("change", () => renderQuizQuestions(countSelect.value));
+            countSelect.dataset.bound = "1";
+        }
+
+        if (!form.dataset.bound) {
+            form.addEventListener("submit", async (e) => {
+                e.preventDefault();
+
+                const title = (document.getElementById("quiz-title-input")?.value || "").trim();
+                const description = (document.getElementById("quiz-description-input")?.value || "").trim();
+                const classId = document.getElementById("class-select")?.value;
+
+                if (!title) return alert("Please enter a quiz title.");
+                if (!classId) return alert("Please select a class first.");
+
+                const blocks = [...document.querySelectorAll("#quiz-questions-container .quiz-question-block")];
+                if (blocks.length === 0) return alert("Please add at least one question.");
+
+                const questions = blocks.map((block) => {
+                    const questionText = (block.querySelector(".qq-question")?.value || "").trim();
+                    const type = block.querySelector(".qq-type")?.value || "text";
+
+                    if (type === "mcq") {
+                        const correct = block.querySelector(".qq-correct-mcq")?.value;
+                        const opts = {};
+                        block.querySelectorAll(".qq-opt").forEach((inp) => {
+                            opts[inp.dataset.opt] = (inp.value || "").trim();
+                        });
+                        return { question: questionText, type, correct_answer: correct, options: opts };
+                    }
+
+                    if (type === "tf") {
+                        const correct = block.querySelector(".qq-correct-tf")?.value;
+                        return { question: questionText, type, correct_answer: correct };
+                    }
+
+                    if (type === "ordering") {
+                        const items = [...block.querySelectorAll(".qq-item-text")]
+                            .map((i) => (i.value || "").trim())
+                            .filter(Boolean);
+                        return { question: questionText, type, items };
+                    }
+
+                    if (type === "matching") {
+                        const pairs = [...block.querySelectorAll(".qq-pairs > div")].map((row) => {
+                            const left = (row.querySelector(".qq-pair-left")?.value || "").trim();
+                            const right = (row.querySelector(".qq-pair-right")?.value || "").trim();
+                            return { left, right };
+                        }).filter(p => p.left && p.right);
+                        return { question: questionText, type, pairs };
+                    }
+
+                    const answer = (block.querySelector(".qq-answer-text")?.value || "").trim();
+                    return { question: questionText, type, correct_answer: answer };
+                });
+
+                for (let i = 0; i < questions.length; i++) {
+                    const q = questions[i];
+                    if (!q.question) return alert(`Question ${i + 1} is missing the question text.`);
+
+                    if (q.type === "mcq") {
+                        if (!q.correct_answer) return alert(`Question ${i + 1} (MCQ) needs a correct answer.`);
+                        if (!q.options?.A || !q.options?.B || !q.options?.C || !q.options?.D) {
+                            return alert(`Question ${i + 1} (MCQ) needs options A, B, C and D.`);
+                        }
+                    } else if (q.type === "ordering") {
+                        if (!q.items || q.items.length < 2) return alert(`Question ${i + 1} (Ordering) needs at least 2 items.`);
+                    } else if (q.type === "matching") {
+                        if (!q.pairs || q.pairs.length < 2) return alert(`Question ${i + 1} (Matching) needs at least 2 pairs.`);
+                    } else {
+                        if (!q.correct_answer) return alert(`Question ${i + 1} is missing the correct answer.`);
+                    }
+                }
+
+                const submitBtn = form.querySelector("button[type='submit']");
+                if (submitBtn) submitBtn.disabled = true;
+
+                try {
+                    const mode = form.dataset.mode || "create";
+                    const quizId = parseInt(form.dataset.quizId || "0", 10) || 0;
+                    const endpoint = mode === "edit" ? "../api/update_quiz.php" : "../api/create_quiz.php";
+                    const payload = {
+                        title,
+                        description,
+                        class_id: classId,
+                        questions
+                    };
+                    if (mode === "edit") payload.quiz_id = quizId;
+
+                    const res = await fetch(endpoint, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        credentials: "include",
+                        body: JSON.stringify(payload)
+                    });
+
+                    const raw = await res.text();
+                    let result = null;
+                    try {
+                        result = JSON.parse(raw);
+                    } catch {
+                        throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+                    }
+
+                    if (!res.ok || result.status !== "success") {
+                        if (result && result.debug) {
+                            throw new Error((result.message || "Failed to create quiz.") + "\n\n" + JSON.stringify(result.debug, null, 2));
+                        }
+                        throw new Error(result.message || (mode === "edit" ? "Failed to update quiz." : "Failed to create quiz."));
+                    }
+
+                    alert(mode === "edit" ? "Quiz updated successfully!" : "Quiz created successfully!");
+                    closeModal("addQuizModal");
+                    await refreshClassView(classId);
+                } catch (err) {
+                    alert(err.message || "Failed.");
+                } finally {
+                    if (submitBtn) submitBtn.disabled = false;
+                }
+            });
+
+            form.dataset.bound = "1";
+        }
+
+        renderQuizQuestions(countSelect.value);
+    }
+
+    async function loadTeacherQuizzes(classId) {
+        const list = document.getElementById("materialList");
+        if (!list) return;
+
+        list.innerHTML = "<p>Loading quizzes...</p>";
+
+        try {
+            const res = await fetch(`../api/get_teacher_quizzes.php?class_id=${encodeURIComponent(classId)}`, { credentials: "include" });
+            const raw = await res.text();
+            let data = null;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+            }
+
+            if (!res.ok || data.status !== "success") {
+                const status = data?.status ? ` (${data.status})` : "";
+                throw new Error((data.message || "Could not load quizzes.") + status);
+            }
+
+            if (!data.quizzes || data.quizzes.length === 0) {
+                list.innerHTML = "<p>No quizzes yet.</p>";
+                return [];
+            }
+
+            list.innerHTML = "";
+            data.quizzes.forEach((q) => {
+                const div = document.createElement("div");
+                div.className = "list-item";
+                div.innerHTML = `
+                    <span class="item-title">📝 ${escapeHtml(q.title)}</span>
+                    <div class="item-actions">
+                        <a href="../quizzes.html?id=${encodeURIComponent(q.id)}">View</a>
+                        <a href="#" class="edit-quiz-link" data-quiz-id="${escapeHtml(q.id)}">Edit</a>
+                    </div>
+                `;
+                div.querySelector(".edit-quiz-link")?.addEventListener("click", async (e) => {
+                    e.preventDefault();
+                    await openEditQuiz(q.id);
+                });
+                list.appendChild(div);
+            });
+            return data.quizzes;
+        } catch (e) {
+            list.innerHTML = `<p style="color:red;">${escapeHtml(e.message || "Failed to load quizzes.")}</p>`;
+            return [];
+        }
+    }
+
+    function resetQuizModalForCreate() {
+        const form = document.getElementById("createQuizForm");
+        if (!form) return;
+        form.dataset.mode = "create";
+        delete form.dataset.quizId;
+
+        const title = document.getElementById("quiz-title-input");
+        const desc = document.getElementById("quiz-description-input");
+        if (title) title.value = "";
+        if (desc) desc.value = "";
+
+        const header = document.querySelector("#addQuizModal .modal-header h4");
+        if (header) header.textContent = "📝 Create New Quiz";
+
+        const submitBtn = form.querySelector("button[type='submit']");
+        if (submitBtn) submitBtn.textContent = "Create Quiz";
+    }
+
+    async function openEditQuiz(quizId) {
+        if (!quizId) return;
+
+        const ok = await ensureTeacherClassesLoaded();
+        if (!ok) return;
+
+        const modal = document.getElementById("addQuizModal");
+        if (!modal) return;
+        modal.style.display = "block";
+
+        initQuizModal();
+
+        const form = document.getElementById("createQuizForm");
+        const header = document.querySelector("#addQuizModal .modal-header h4");
+        const submitBtn = form?.querySelector("button[type='submit']");
+        if (form) {
+            form.dataset.mode = "edit";
+            form.dataset.quizId = String(quizId);
+        }
+        if (header) header.textContent = "📝 Edit Quiz";
+        if (submitBtn) submitBtn.textContent = "Save Changes";
+
+        try {
+            const res = await fetch(`../api/get_quiz.php?id=${encodeURIComponent(quizId)}`, { credentials: "include" });
+            const raw = await res.text();
+            let data = null;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+            }
+            if (!res.ok || data.status !== "success" || !data.quiz) {
+                throw new Error(data.message || "Could not load quiz");
+            }
+
+            const quiz = data.quiz;
+
+            const titleEl = document.getElementById("quiz-title-input");
+            const descEl = document.getElementById("quiz-description-input");
+            if (titleEl) titleEl.value = quiz.title || "";
+            if (descEl) descEl.value = quiz.description || "";
+
+            // Set class dropdown if quiz has a class_id
+            const classSelect = document.getElementById("class-select");
+            if (classSelect && quiz.class_id) {
+                classSelect.value = String(quiz.class_id);
+            }
+
+            const questions = Array.isArray(quiz.questions) ? quiz.questions : [];
+            const countSelect = document.getElementById("quiz-question-count");
+            if (countSelect) {
+                countSelect.value = String(Math.max(1, Math.min(20, questions.length || 1)));
+                renderQuizQuestions(countSelect.value);
+            }
+
+            const blocks = [...document.querySelectorAll("#quiz-questions-container .quiz-question-block")];
+            questions.forEach((q, idx) => {
+                const block = blocks[idx];
+                if (!block) return;
+
+                block.querySelector(".qq-question").value = q.question_text || "";
+
+                const type = q.type || "text";
+                const typeSel = block.querySelector(".qq-type");
+                typeSel.value = type;
+                setQuestionType(block, type);
+
+                if (type === "mcq") {
+                    const correct = String(q.correct_answer || "A").toUpperCase();
+                    const correctEl = block.querySelector(".qq-correct-mcq");
+                    if (correctEl) correctEl.value = correct;
+                    const opts = {};
+                    (q.options || []).forEach((o) => { opts[o.key] = o.text; });
+                    ["A","B","C","D"].forEach((k) => {
+                        const inp = block.querySelector(`.qq-opt[data-opt="${k}"]`);
+                        if (inp) inp.value = opts[k] || "";
+                    });
+                    return;
+                }
+
+                if (type === "tf") {
+                    const v = String(q.correct_answer).toLowerCase();
+                    const correctEl = block.querySelector(".qq-correct-tf");
+                    if (correctEl) correctEl.value = (v === "true" || v === "1" || v === "yes") ? "true" : "false";
+                    return;
+                }
+
+                if (type === "ordering") {
+                    const itemsWrap = block.querySelector(".qq-ordering-items");
+                    const items = Array.isArray(q.options) ? [...q.options] : [];
+                    items.sort((a, b) => (parseInt(a.position, 10) || 0) - (parseInt(b.position, 10) || 0));
+                    if (itemsWrap) {
+                        itemsWrap.innerHTML = items.map((it, i) => makeItemRow("Item", `Step ${i + 1}`, it.text || "")).join("");
+                        if (itemsWrap.children.length < 2) {
+                            itemsWrap.insertAdjacentHTML("beforeend", makeItemRow("Item", "Step 1"));
+                            itemsWrap.insertAdjacentHTML("beforeend", makeItemRow("Item", "Step 2"));
+                        }
+                    }
+                    return;
+                }
+
+                if (type === "matching") {
+                    const pairsWrap = block.querySelector(".qq-pairs");
+                    const pairs = Array.isArray(q.options) ? q.options : [];
+                    if (pairsWrap) {
+                        pairsWrap.innerHTML = pairs.map((p) => makePairRow(p.left || "", p.right || "")).join("");
+                        if (pairsWrap.children.length < 2) {
+                            pairsWrap.insertAdjacentHTML("beforeend", makePairRow());
+                            pairsWrap.insertAdjacentHTML("beforeend", makePairRow());
+                        }
+                    }
+                    return;
+                }
+
+                const ansEl = block.querySelector(".qq-answer-text");
+                if (ansEl) ansEl.value = q.correct_answer || "";
+            });
+        } catch (e) {
+            alert(e.message || "Could not load quiz");
+            closeModal("addQuizModal");
+        }
     }
 
     async function loadStudents(classId) {
-        const res = await fetch(`./api/get_students_by_class.php?class_id=${classId}`);
-        const students = await res.json();
-
         const tbody = document.getElementById('studentTableBody');
-        tbody.innerHTML = '';
+        if (!tbody) return;
+        tbody.innerHTML = '<tr><td colspan="3">Loading students...</td></tr>';
 
-        if (students.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="3">No students</td></tr>';
+        const res = await fetch(`../api/get_students_by_class.php?class_id=${encodeURIComponent(classId)}`, { credentials: "include" });
+        const raw = await res.text();
+        let data = null;
+        try {
+            data = JSON.parse(raw);
+        } catch {
+            tbody.innerHTML = `<tr><td colspan="3" style="color:red;">Server error (non-JSON)</td></tr>`;
+            console.error("get_students_by_class.php raw response:", raw);
             return;
         }
 
-        async function loadTeacherClasses() {
-            const res = await fetch('../api/get_teacher_classes.php');
-            const data = await res.json();
+        tbody.innerHTML = '';
 
-            if (data.status !== 'success') {
-                alert("Du är inte inloggad som lärare");
-                return;
-            }
-
-            const select = document.getElementById('class-select');
-            select.innerHTML = "";
-
-            if (data.classes.length === 0) {
-                select.innerHTML = "<option>Inga klasser</option>";
-                return;
-            }
-
-            data.classes.forEach(cls => {
-                const opt = document.createElement("option");
-                opt.value = cls.id;
-                opt.textContent = `${cls.name} (${cls.registration_code})`;
-                select.appendChild(opt);
-            });
-
-            // Auto-load första klassen
-            loadDashboardData(select.value);
+        if (!res.ok || data.status !== "success") {
+            const msg = data.message || data.status || "Failed to load students";
+            tbody.innerHTML = `<tr><td colspan="3" style="color:red;">${escapeHtml(msg)}</td></tr>`;
+            return;
         }
 
-        document.addEventListener("DOMContentLoaded", loadTeacherClasses);
-
-        function openManageStudents(classId) {
-            fetch(`api/get_class_students.php?class_id=${classId}`)
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status !== "success") return;
-
-                    const list = document.getElementById("studentList");
-                    list.innerHTML = "";
-
-                    if (data.students.length === 0) {
-                        list.innerHTML = "<p>Inga studenter ännu.</p>";
-                        return;
-                    }
-
-                    data.students.forEach(s => {
-                        list.innerHTML += `
-                            <div class="student-list-item">
-                                <span>${s.username}</span>
-                            </div>
-                        `;
-                    });
-                });
-
-            openModal("manageStudentsModal");
+        const students = data?.students;
+        if (!Array.isArray(students) || students.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3">No students</td></tr>';
+            return [];
         }
 
         students.forEach(s => {
             const tr = document.createElement('tr');
             tr.innerHTML = `
-                <td>${s.username}</td>
-                <td>${s.xp}</td>
-                <td>${s.created_at}</td>
+                <td>${escapeHtml(s.username)}</td>
+                <td>${escapeHtml(s.xp)}</td>
+                <td>${escapeHtml(s.level)}</td>
             `;
             tbody.appendChild(tr);
         });
+        return students;
     }
 
-    // TEMP: använd klass 1 tills dropdown är kopplad
-    loadStudents(1);
+    async function loadManageStudents(classId) {
+        const list = document.getElementById("studentList");
+        if (!list) return;
+
+        list.innerHTML = "Laddar...";
+
+        try {
+            const res = await fetch(`../api/get_students_by_class.php?class_id=${encodeURIComponent(classId)}`, { credentials: "include" });
+            const raw = await res.text();
+            let data = null;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+            }
+
+            if (!res.ok || data.status !== "success") {
+                throw new Error(data.message || data.status || "Failed to load students");
+            }
+
+            const students = Array.isArray(data.students) ? data.students : [];
+            if (students.length === 0) {
+                list.innerHTML = "<p>No students</p>";
+                return;
+            }
+
+            list.innerHTML = "";
+            students.forEach((s) => {
+                const row = document.createElement("div");
+                row.className = "student-list-item";
+                row.innerHTML = `
+                    <span>${escapeHtml(s.username)} (XP: ${escapeHtml(s.xp)}, Level: ${escapeHtml(s.level)})</span>
+                    <span class="student-actions">
+                        <i class="fas fa-user-times" title="Remove from class"></i>
+                    </span>
+                `;
+                row.querySelector("i")?.addEventListener("click", async () => {
+                    await removeStudentFromClass(s.id, classId, s.username);
+                });
+                list.appendChild(row);
+            });
+        } catch (e) {
+            list.innerHTML = `<p style="color:red;">${escapeHtml(e.message || "Failed to load students")}</p>`;
+        }
+    }
+
+    async function removeStudentFromClass(studentId, classId, username) {
+        if (!studentId) return;
+        const ok = confirm(`Remove ${username || "this student"} from the class?`);
+        if (!ok) return;
+
+        try {
+            const res = await fetch("../api/remove_student_from_class.php", {
+                method: "POST",
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ class_id: classId, student_id: studentId })
+            });
+            const raw = await res.text();
+            let data = null;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+            }
+
+            if (!res.ok || data.status !== "success") {
+                throw new Error(data.message || data.status || "Failed to remove student");
+            }
+
+            await refreshClassView(classId);
+            // If modal is open, refresh list too
+            if (document.getElementById("manageStudentsModal")?.style.display === "block") {
+                await loadManageStudents(classId);
+            }
+        } catch (e) {
+            alert(e.message || "Failed to remove student");
+        }
+    }
+
+    function updateClassSummary({ students, quizzes, avgQuizScore }) {
+        const elTotalQuizzes = document.getElementById("summaryTotalQuizzes");
+        const elStudentCount = document.getElementById("summaryStudentCount");
+        const elAvgXp = document.getElementById("summaryAvgXp");
+        const elAvgLevel = document.getElementById("summaryAvgLevel");
+        const elAvgQuizScore = document.getElementById("summaryAvgQuizScore");
+
+        const s = Array.isArray(students) ? students : [];
+        const q = Array.isArray(quizzes) ? quizzes : [];
+
+        const studentCount = s.length;
+        const totalQuizzes = q.length;
+
+        let avgXp = null;
+        let avgLevel = null;
+        if (studentCount > 0) {
+            const sumXp = s.reduce((acc, it) => acc + (parseInt(it.xp, 10) || 0), 0);
+            const sumLevel = s.reduce((acc, it) => acc + (parseInt(it.level, 10) || 0), 0);
+            avgXp = Math.round(sumXp / studentCount);
+            avgLevel = (sumLevel / studentCount).toFixed(1);
+        }
+
+        if (elTotalQuizzes) elTotalQuizzes.textContent = String(totalQuizzes);
+        if (elStudentCount) elStudentCount.textContent = String(studentCount);
+        if (elAvgXp) elAvgXp.textContent = avgXp === null ? "—" : String(avgXp);
+        if (elAvgLevel) elAvgLevel.textContent = avgLevel === null ? "—" : String(avgLevel);
+        if (elAvgQuizScore) {
+            elAvgQuizScore.textContent = (avgQuizScore === null || avgQuizScore === undefined)
+                ? "—"
+                : `${Math.round(avgQuizScore)}%`;
+        }
+    }
+
+    async function refreshClassView(classId) {
+        if (!classId) return;
+        const [students, quizzes] = await Promise.all([
+            loadStudents(classId),
+            loadTeacherQuizzes(classId)
+        ]);
+
+        let avgQuizScore = null;
+        try {
+            const res = await fetch(`../api/get_class_quiz_stats.php?class_id=${encodeURIComponent(classId)}`, { credentials: "include" });
+            const raw = await res.text();
+            let data = null;
+            try {
+                data = JSON.parse(raw);
+            } catch {
+                data = null;
+            }
+            if (res.ok && data && data.status === "success") {
+                avgQuizScore = data.avg_score;
+            }
+        } catch {}
+
+        updateClassSummary({ students, quizzes, avgQuizScore });
+    }
+
+    async function loadTeacherClasses() {
+        const select = document.getElementById('class-select');
+        if (!select) return;
+
+        // Helper: fetch JSON safely (avoid "Unexpected token '<'")
+        async function safeFetchJson(url) {
+            const res = await fetch(url, { credentials: "include" });
+            const raw = await res.text();
+            try {
+                return { ok: res.ok, json: JSON.parse(raw), raw };
+            } catch {
+                return { ok: false, json: null, raw };
+            }
+        }
+
+        select.innerHTML = `<option value="">Loading classes...</option>`;
+
+        // 1) Try teacher endpoint first (may include registration_code)
+        let classes = null;
+        const teacherResp = await safeFetchJson('../api/get_teacher_classes.php');
+        if (teacherResp.json && teacherResp.json.status === 'success' && Array.isArray(teacherResp.json.classes)) {
+            classes = teacherResp.json.classes;
+        } else if (teacherResp.raw && teacherResp.raw.trim().startsWith("<")) {
+            console.error("get_teacher_classes.php raw response:", teacherResp.raw);
+        }
+
+        // 2) Fallback: use the same endpoint as register.html (shows all classes)
+        if (!Array.isArray(classes) || classes.length === 0) {
+            const allResp = await safeFetchJson('../api/get_classes.php');
+            if (Array.isArray(allResp.json)) {
+                classes = allResp.json;
+            } else if (allResp.json && Array.isArray(allResp.json.classes)) {
+                classes = allResp.json.classes;
+            } else if (allResp.raw && allResp.raw.trim().startsWith("<")) {
+                console.error("get_classes.php raw response:", allResp.raw);
+            }
+        }
+
+        select.innerHTML = "";
+
+        if (!Array.isArray(classes) || classes.length === 0) {
+            select.innerHTML = "<option>Inga klasser</option>";
+            select.dataset.loaded = "1";
+            return;
+        }
+
+        classes.forEach(cls => {
+            const opt = document.createElement("option");
+            opt.value = cls.id;
+            const code = (cls.registration_code || "").trim();
+            opt.textContent = code ? `${cls.name} (${code})` : `${cls.name}`;
+            select.appendChild(opt);
+        });
+        select.dataset.loaded = "1";
+
+        if (!select.dataset.bound) {
+            select.addEventListener("change", async () => {
+                await refreshClassView(select.value);
+            });
+            select.dataset.bound = "1";
+        }
+
+        await refreshClassView(select.value);
+    }
 
     document.addEventListener("DOMContentLoaded", function() {
         // Togglar synligheten för profildroppmenyn
@@ -1115,68 +1593,38 @@
 
         loadUsername();
         loadTeacherClasses();
-    });
 
-        // Dynamically show fields based on the exercise type
-    document.getElementById('exercise-type').addEventListener('change', function() {
-        var type = this.value;
+        // Logout: clear session and go to login.html
+        const logoutBtn = document.getElementById("logoutButton");
+        if (logoutBtn && !logoutBtn.dataset.bound) {
+            logoutBtn.addEventListener("click", async (e) => {
+                e.preventDefault();
+                try {
+                    await fetch("../api/logout.php", { credentials: "include" });
+                } catch {}
+                window.location.href = "../login.html";
+            });
+            logoutBtn.dataset.bound = "1";
+        }
 
-        // Hide all exercise fields
-        document.querySelectorAll('.exercise-fields').forEach(function(field) {
-            field.style.display = 'none';
-        });
-
-        // Show the relevant fields based on the selected type
-        if (type === 'mcq') {
-            document.getElementById('mcq-fields').style.display = 'block';
-        } else if (type === 'ordering') {
-            document.getElementById('ordering-fields').style.display = 'block';
-        } else if (type === 'pairing') {
-            document.getElementById('pairing-fields').style.display = 'block';
-        } else if (type === 'tf') {
-            document.getElementById('tf-fields').style.display = 'block';
-        } else if (type === 'text') {
-            document.getElementById('text-fields').style.display = 'block';
+        // If teacher clicks the dropdown before it loads, fetch immediately.
+        const classSelect = document.getElementById("class-select");
+        if (classSelect && !classSelect.dataset.lazyBound) {
+            const maybeLoad = async () => {
+                if (classSelect.dataset.loaded !== "1") {
+                    await ensureTeacherClassesLoaded();
+                }
+            };
+            classSelect.addEventListener("focus", maybeLoad);
+            classSelect.addEventListener("mousedown", maybeLoad);
+            classSelect.dataset.lazyBound = "1";
         }
     });
 
-    // Trigger the change event on page load to initialize the correct fields
-    document.getElementById('exercise-type').dispatchEvent(new Event('change'));
 
-    // Handle the exercise form submission
-    document.getElementById('createExerciseForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
 
-        const title = document.getElementById('exercise-title').value;
-        const content = document.getElementById('exercise-content').value;
-        const type = document.getElementById('exercise-type').value;
-        const correctAnswer = document.getElementById('correct-answer').value;
+// Old createExerciseForm handler removed - now handled within quiz modal
 
-        const data = {
-            title: title,
-            content: content,
-            type: type,
-            correct_answer: correctAnswer
-        };
-
-        // Send the data to backend
-        const res = await fetch('/Lernix/api/add_exercise.php', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(data)
-        });
-
-        const result = await res.json();
-        if (result.status === 'success') {
-            alert('Exercise added successfully!');
-            closeModal('addExerciseModal');
-            // Optionally, reload or update the exercise list
-        } else {
-            alert('Failed to add exercise: ' + result.message);
-        }
-    });
 </script>
 
 

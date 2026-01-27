@@ -22,12 +22,48 @@
             margin: 25px auto;
             padding: 0 15px;
         }
+        .back {
+            display: inline-block;
+            margin-top: 10px;
+            color: rgba(255,255,255,0.95);
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .meta {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 8px;
+            color: #666;
+            font-size: 14px;
+        }
+        .pill {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .pill.quiz { background: #e9ddff; color: #4A1FB8; }
+        .pill.exercise { background: #d9f0ff; color: #005a8a; }
+        .pill.xp { background: #fff2cc; color: #6b4e00; }
         .result-card {
             background: white;
             padding: 20px;
             border-radius: 12px;
             margin-bottom: 15px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .row {
+            display:flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: baseline;
+        }
+        .title {
+            margin: 0;
+            font-size: 1.05rem;
         }
         .score {
             font-weight: bold;
@@ -40,6 +76,7 @@
 
 <div class="topbar">
     <h2>Mina Resultat</h2>
+    <a class="back" href="dashboard.html">← Tillbaka</a>
 </div>
 
 <div class="content" id="resultsContainer">
@@ -47,39 +84,78 @@
 </div>
 
 <script>
-fetch("api/get_results.php")
-    .then(res => res.json())
-    .then(data => {
+async function loadResults() {
+    const container = document.getElementById("resultsContainer");
+    container.innerHTML = "Laddar resultat...";
+
+    const res = await fetch(`api/get_results.php?t=${Date.now()}`, { cache: "no-store", credentials: "include" });
+    const raw = await res.text();
+    let data = null;
+    try {
+        data = JSON.parse(raw);
+    } catch {
+        throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+    }
+
         if (data.status === "not_logged_in") {
             window.location.href = "index.html";
             return;
         }
 
-        const container = document.getElementById("resultsContainer");
         container.innerHTML = "";
+
+        if (data.status !== "success") {
+            container.innerHTML = `<p style="color:#dc3545;">Kunde inte ladda: ${(data.message || "okänt fel").replace(/</g,"&lt;")}</p>`;
+            return;
+        }
 
         if (!data.results || data.results.length === 0) {
             container.innerHTML = "<p>Inga resultat ännu.</p>";
             return;
         }
 
+        const fmtDate = (v) => {
+            if (!v) return null;
+            const d = new Date(v);
+            if (isNaN(d.getTime())) return String(v);
+            return d.toLocaleString("sv-SE");
+        };
+
         data.results.forEach(r => {
+            const kind = r.kind === "quiz" ? "quiz" : "exercise";
+            const title = (r.title || r.exercise_title || "Resultat");
+            const score = (r.score === null || r.score === undefined) ? null : Number(r.score);
+            const xp = (r.xp_gained === null || r.xp_gained === undefined) ? null : Number(r.xp_gained);
+            const correct = (r.correct_count === null || r.correct_count === undefined) ? null : Number(r.correct_count);
+            const total = (r.total_questions === null || r.total_questions === undefined) ? null : Number(r.total_questions);
+            const when = fmtDate(r.created_at);
+
+            const scoreClass = (score !== null && !isNaN(score) && score >= 50) ? "pass" : "fail";
+            const scoreText = (score === null || isNaN(score)) ? "—" : `${score}%`;
+
             container.innerHTML += `
                 <div class="result-card">
-                    <h4>${r.exercise_title}</h4>
-                    <p>Score: 
-                        <span class="score ${r.score >= 50 ? 'pass' : 'fail'}">
-                            ${r.score}%
-                        </span>
-                    </p>
+                    <div class="row">
+                        <h4 class="title">${title}</h4>
+                        <span class="score ${scoreClass}">${scoreText}</span>
+                    </div>
+                    <div class="meta">
+                        <span class="pill ${kind}">${kind === "quiz" ? "Quiz" : "Övning"}</span>
+                        ${xp !== null && !isNaN(xp) ? `<span class="pill xp">+${xp} XP</span>` : ``}
+                        ${kind === "quiz" && correct !== null && total !== null && !isNaN(correct) && !isNaN(total)
+                            ? `<span>${correct}/${total} rätt</span>`
+                            : ``}
+                        ${when ? `<span>${when}</span>` : ``}
+                    </div>
                 </div>
             `;
         });
-    })
-    .catch(() => {
-        document.getElementById("resultsContainer").innerHTML =
-            "<p>Kunde inte ladda resultat.</p>";
-    });
+}
+
+loadResults().catch((e) => {
+    document.getElementById("resultsContainer").innerHTML =
+        `<p style="color:#dc3545;">Kunde inte ladda resultat: ${String(e.message || e).replace(/</g,"&lt;")}</p>`;
+});
 </script>
 
 </body>

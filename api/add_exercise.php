@@ -38,19 +38,19 @@ if ($type === "text" && empty($correct)) {
     exit;
 }
 
-// Förbered och kör SQL-frågan för att lägga till övningen i databasen
 $stmt = $conn->prepare("
-    INSERT INTO exercises (type, title, content, correct_answer, created_by)
-    VALUES (?, ?, ?, ?, ?)
+    INSERT INTO exercises (type, title, content, correct_answer, created_by, options_json)
+    VALUES (?, ?, ?, ?, ?, ?)
 ");
 
 $stmt->bind_param(
-    "ssssi",
+    "sssssi", 
     $type,
     $title,
     $content,
     $correct,
-    $_SESSION["user_id"]
+    $_SESSION["user_id"],
+    $options_json  // Include options_json if available (null for non-MCQ)
 );
 
 if ($stmt->execute()) {
@@ -58,6 +58,8 @@ if ($stmt->execute()) {
 } else {
     echo json_encode(["status" => "error", "message" => "Failed to add exercise"]);
 }
+
+
 
 $stmt->close();
 ?>

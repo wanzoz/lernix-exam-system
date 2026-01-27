@@ -165,29 +165,49 @@
 </div>
 
 <script>
-fetch("api/get_progress.php")
-    .then(res => res.json())
-    .then(data => {
+async function loadProgress() {
+    const scoresEl = document.getElementById("scoresList");
+    scoresEl.innerHTML = "Laddar...";
+
+    try {
+        const res = await fetch(`api/get_progress.php?t=${Date.now()}`, { cache: "no-store", credentials: "include" });
+        const raw = await res.text();
+        let data = null;
+        try {
+            data = JSON.parse(raw);
+        } catch {
+            throw new Error("Server error (non-JSON): " + raw.slice(0, 200));
+        }
+
         if (data.status === "not_logged_in") {
             window.location.href = "index.html";
             return;
         }
 
-        document.getElementById("welcomeText").innerText = "Välkommen, " + data.user.username;
-        document.getElementById("level").innerText = data.user.level;
-        document.getElementById("xp").innerText = data.user.xp;
-        document.getElementById("completedCount").innerText = data.completed.length;
+        document.getElementById("welcomeText").innerText = "Välkommen, " + (data.user?.username ?? "");
+        document.getElementById("level").innerText = (data.user?.level ?? 0);
+        document.getElementById("xp").innerText = (data.user?.xp ?? 0);
+        document.getElementById("completedCount").innerText = (data.completed_count ?? (data.completed ? data.completed.length : 0));
 
-        if (data.completed.length === 0) {
-            document.getElementById("scoresList").innerHTML = "<p>Inga resultat ännu.</p>";
+        const completed = Array.isArray(data.completed) ? data.completed : [];
+        if (completed.length === 0) {
+            scoresEl.innerHTML = "<p>Inga resultat ännu.</p>";
         } else {
             let html = "";
-            data.completed.forEach(c => {
-                html += `<p>• ${c.exercise_title} – ${c.score}%</p>`;
+            completed.forEach(c => {
+                const prefix = c.kind === "quiz" ? "Quiz: " : "";
+                html += `<p>• ${prefix}${c.exercise_title} – ${c.score}%</p>`;
             });
-            document.getElementById("scoresList").innerHTML = html;
+            scoresEl.innerHTML = html;
         }
-    });
+    } catch (e) {
+        scoresEl.innerHTML = `<p style="color:#dc3545;">Kunde inte ladda: ${(e && e.message) ? String(e.message).replace(/</g, "&lt;") : "okänt fel"}</p>`;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", loadProgress);
+// Handles back/forward cache and redirects returning to same page
+window.addEventListener("pageshow", () => loadProgress());
 
 function goToMaterials() { window.location.href = "materials.html"; }
 function goToQuizzes() { window.location.href = "quizzes.html"; }
